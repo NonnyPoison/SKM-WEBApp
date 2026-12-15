@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Calendar, GraduationCap, Search, Users } from 'lucide-react';
 import { RouteLink } from '../context/RouterContext';
 import { useSchoolStore } from '../context/SchoolStoreContext';
+import { useLang } from '../context/LangContext';
 import { STUDENT_CLASSES } from '../data/studentsData';
 
 const LEVEL_GROUPS = ['ทุกระดับ', 'อนุบาล', 'ประถมศึกษา', 'มัธยมศึกษาตอนต้น'];
 
 export function StudentsPage() {
   const { schoolInfo, studentsByYear, activeStudentYear } = useSchoolStore();
+  const { t, tr } = useLang();
   const years = useMemo(
     () => Object.keys(studentsByYear || { '2569': [] }).sort((a, b) => Number(b) - Number(a)),
     [studentsByYear]
@@ -70,24 +72,31 @@ export function StudentsPage() {
             }}
           >
             <ArrowLeft size={15} />
-            กลับหน้าหลัก (Index)
+            {t('กลับหน้าหลัก (Index)', 'Back to Home')}
           </RouteLink>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
             <div>
               <span className="section-kicker">
-                STUDENT DIRECTORY • ปีการศึกษา {selectedYear}
-                {selectedYear === activeStudentYear ? ' (ปีการศึกษาปัจจุบัน)' : ''}
+                {t(
+                  `STUDENT DIRECTORY • ปีการศึกษา ${selectedYear}${selectedYear === activeStudentYear ? ' (ปีการศึกษาปัจจุบัน)' : ''}`,
+                  `STUDENT DIRECTORY • ACADEMIC YEAR ${selectedYear}${selectedYear === activeStudentYear ? ' (CURRENT)' : ''}`
+                )}
               </span>
               <h1 className="section-title" style={{ fontSize: 'clamp(1.7rem, 3vw, 2.3rem)' }}>
-                ข้อมูลนักเรียน {schoolInfo.nameTh} ({yearStudents.length} คน)
+                {t(
+                  `ข้อมูลนักเรียน ${schoolInfo.nameTh} (${yearStudents.length} คน)`,
+                  `${schoolInfo.nameEn} Student Directory (${yearStudents.length})`
+                )}
               </h1>
               <p className="section-subtitle">
-                แสดงเฉพาะเลขประจำตัวนักเรียน ชื่อ-นามสกุล และระดับชั้น ตามหลักคุ้มครองข้อมูลส่วนบุคคล (PDPA)
+                {t(
+                  'แสดงเฉพาะเลขประจำตัวนักเรียน ชื่อ-นามสกุล และระดับชั้น ตามหลักคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+                  'Displays Student ID, Full Name, and Class only in compliance with PDPA privacy standards.'
+                )}
               </p>
             </div>
 
-            {/* Academic Year Switcher */}
-            <div className="pill-row" role="tablist" aria-label="เลือกปีการศึกษา">
+            <div className="pill-row" role="tablist" aria-label={t('เลือกปีการศึกษา', 'Select academic year')}>
               {years.map((yr) => (
                 <button
                   key={yr}
@@ -101,8 +110,7 @@ export function StudentsPage() {
                   }}
                 >
                   <Calendar size={13} style={{ marginRight: 5 }} />
-                  ปีการศึกษา {yr}
-                  {yr === activeStudentYear ? ' (ปัจจุบัน)' : ''}
+                  {t(`ปีการศึกษา ${yr}${yr === activeStudentYear ? ' (ปัจจุบัน)' : ''}`, `Year ${yr}${yr === activeStudentYear ? ' (Current)' : ''}`)}
                 </button>
               ))}
             </div>
@@ -141,7 +149,7 @@ export function StudentsPage() {
                       }
                     }}
                   >
-                    {grp}
+                    {tr(grp)}
                   </button>
                 ))}
               </div>
@@ -161,14 +169,14 @@ export function StudentsPage() {
                   type="text"
                   className="form-input"
                   style={{ paddingLeft: 36 }}
-                  placeholder="ค้นหาเลขประจำตัว หรือ ชื่อ-นามสกุล..."
+                  placeholder={t('ค้นหาเลขประจำตัว หรือ ชื่อ-นามสกุล...', 'Search by Student ID or Name...')}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
             </div>
 
-            <div className="pill-row" role="tablist" aria-label="เลือกห้องเรียน">
+            <div className="pill-row" role="tablist" aria-label={t('เลือกห้องเรียน', 'Select classroom')}>
               <button
                 type="button"
                 role="tab"
@@ -176,7 +184,7 @@ export function StudentsPage() {
                 className={`pill-btn ${selectedClass === 'ทั้งหมด' ? 'is-active' : ''}`}
                 onClick={() => setSelectedClass('ทั้งหมด')}
               >
-                ทุกห้อง ({selectedGroup === 'ทุกระดับ'
+                {t('ทุกห้อง', 'All Classes')} ({selectedGroup === 'ทุกระดับ'
                   ? yearStudents.length
                   : visibleClasses.reduce((sum, c) => sum + (classCounts[c.id] || 0), 0)})
               </button>
@@ -189,7 +197,7 @@ export function StudentsPage() {
                   className={`pill-btn ${selectedClass === cls.id ? 'is-active' : ''}`}
                   onClick={() => setSelectedClass(cls.id)}
                 >
-                  {cls.id} ({classCounts[cls.id] || 0})
+                  {tr(cls.id)} ({classCounts[cls.id] || 0})
                 </button>
               ))}
             </div>
@@ -212,19 +220,19 @@ export function StudentsPage() {
               <div>
                 <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.2rem' }}>
                   {selectedClass === 'ทั้งหมด'
-                    ? `รายชื่อนักเรียนปีการศึกษา ${selectedYear} (${selectedGroup})`
-                    : `รายชื่อนักเรียนชั้น ${selectedClass} — ปีการศึกษา ${selectedYear}`}
+                    ? t(`รายชื่อนักเรียนปีการศึกษา ${selectedYear} (${selectedGroup})`, `Students — Academic Year ${selectedYear} (${tr(selectedGroup)})`)
+                    : t(`รายชื่อนักเรียนชั้น ${selectedClass} — ปีการศึกษา ${selectedYear}`, `Class ${tr(selectedClass)} Roster — Year ${selectedYear}`)}
                 </h2>
                 {currentClassMeta && (
                   <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                    ครูประจำชั้น / ครูที่ปรึกษา: <strong>{currentClassMeta.teacher}</strong>
+                    {t('ครูประจำชั้น / ครูที่ปรึกษา:', 'Homeroom Teacher / Advisor:')} <strong>{currentClassMeta.teacher}</strong>
                   </div>
                 )}
               </div>
             </div>
             <span className="tag-badge" style={{ padding: '6px 12px', fontSize: '0.84rem' }}>
               <Users size={14} style={{ marginRight: 6 }} />
-              แสดง {filteredStudents.length} คน
+              {t(`แสดง ${filteredStudents.length} คน`, `Showing ${filteredStudents.length} students`)}
             </span>
           </div>
 
@@ -239,10 +247,10 @@ export function StudentsPage() {
                   }}
                 >
                   <th style={{ padding: '14px 20px', width: 180, fontWeight: 700 }}>
-                    เลขประจำตัวนักเรียน
+                    {t('เลขประจำตัวนักเรียน', 'Student ID')}
                   </th>
-                  <th style={{ padding: '14px 20px', fontWeight: 700 }}>ชื่อ-นามสกุล</th>
-                  <th style={{ padding: '14px 20px', width: 120, fontWeight: 700 }}>ชั้น</th>
+                  <th style={{ padding: '14px 20px', fontWeight: 700 }}>{t('ชื่อ-นามสกุล', 'Full Name')}</th>
+                  <th style={{ padding: '14px 20px', width: 120, fontWeight: 700 }}>{t('ชั้น', 'Class')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -256,7 +264,7 @@ export function StudentsPage() {
                     </td>
                     <td style={{ padding: '12px 20px' }}>{s.fullName}</td>
                     <td style={{ padding: '12px 20px' }}>
-                      <span className="tag-badge">{s.grade}</span>
+                      <span className="tag-badge">{tr(s.grade)}</span>
                     </td>
                   </tr>
                 ))}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SchoolStoreProvider } from './context/SchoolStoreContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
+import { LangProvider, useLang } from './context/LangContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { GlobalOverlays } from './components/GlobalOverlays';
@@ -25,8 +26,8 @@ import { AdminPage } from './pages/AdminPage';
 import { StudentsPage } from './pages/StudentsPage';
 
 function AppShell() {
-  const { path, navigate } = useRouter();
-  const [lang, setLang] = useState('th');
+  const { path } = useRouter();
+  const { t } = useLang();
   const [persona, setPersona] = useState(() => {
     try {
       return localStorage.getItem('skm_persona') || 'parent';
@@ -43,9 +44,7 @@ function AppShell() {
   const [portalOpen, setPortalOpen] = useState(false);
   const [portalUser, setPortalUser] = useState(null);
   const [certOpen, setCertOpen] = useState(false);
-
   const [eserviceTab, setEserviceTab] = useState('admissions');
-  const [preselectedFacility, setPreselectedFacility] = useState('');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -62,22 +61,6 @@ function AppShell() {
       // ignore
     }
   }, [persona]);
-
-  function handleBookFacility(facilityName) {
-    setPreselectedFacility(facilityName);
-    setEserviceTab('booking');
-    navigate('/services');
-  }
-
-  function handleJumpToTracker() {
-    setEserviceTab('track');
-    navigate('/services');
-  }
-
-  function handleJumpToServiceTab(tabName) {
-    setEserviceTab(tabName);
-    navigate('/services');
-  }
 
   function renderPage() {
     switch (path) {
@@ -110,24 +93,16 @@ function AppShell() {
       case '/obec-eservice':
         return <ObecEServicePage />;
       case '/services':
-        return (
-          <ServicesPage
-            activeTab={eserviceTab}
-            setActiveTab={setEserviceTab}
-          />
-        );
+        return <ServicesPage activeTab={eserviceTab} setActiveTab={setEserviceTab} />;
       case '/admin':
         return <AdminPage />;
       case '/':
       default:
         return (
           <HomePage
-            lang={lang}
             persona={persona}
             setPersona={setPersona}
             onOpenCertModal={() => setCertOpen(true)}
-            onJumpToTracker={handleJumpToTracker}
-            onJumpToServiceTab={handleJumpToServiceTab}
             onOpenChat={() => setChatOpen(true)}
           />
         );
@@ -137,12 +112,10 @@ function AppShell() {
   return (
     <>
       <a href="#main-content" className="skip-link">
-        ข้ามไปยังเนื้อหาหลัก
+        {t('ข้ามไปยังเนื้อหาหลัก', 'Skip to main content')}
       </a>
 
       <Header
-        lang={lang}
-        setLang={setLang}
         darkMode={darkMode}
         setDarkMode={setDarkMode}
         highContrast={highContrast}
@@ -150,8 +123,6 @@ function AppShell() {
         fontSize={fontSize}
         setFontSize={setFontSize}
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenPortal={() => setPortalOpen(true)}
-        portalUser={portalUser}
       />
 
       <main id="main-content">{renderPage()}</main>
@@ -177,11 +148,13 @@ function AppShell() {
 
 export function App() {
   return (
-    <SchoolStoreProvider>
-      <RouterProvider>
-        <AppShell />
-      </RouterProvider>
-    </SchoolStoreProvider>
+    <LangProvider>
+      <SchoolStoreProvider>
+        <RouterProvider>
+          <AppShell />
+        </RouterProvider>
+      </SchoolStoreProvider>
+    </LangProvider>
   );
 }
 

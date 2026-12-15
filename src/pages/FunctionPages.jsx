@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useSchoolStore } from '../context/SchoolStoreContext';
 import { RouteLink } from '../context/RouterContext';
+import { IDENTITY_EN, useLang } from '../context/LangContext';
 import {
   BUDGET_PLANS,
   CAMPUS_BUILDINGS,
@@ -39,6 +40,7 @@ import { parseVideoEmbed } from '../utils/videoEmbed';
 import { assetUrl } from '../utils/assetUrl';
 
 function PageBanner({ kicker, title, subtitle }) {
+  const { t } = useLang();
   return (
     <section className="section section-dark" style={{ padding: '42px 0' }}>
       <div className="container">
@@ -49,12 +51,12 @@ function PageBanner({ kicker, title, subtitle }) {
             alignItems: 'center',
             gap: 6,
             fontSize: '0.84rem',
-            color: '#f5c443',
+            color: '#93d0ff',
             marginBottom: 12,
           }}
         >
           <ArrowLeft size={15} />
-          กลับหน้าหลัก (Index)
+          {t('กลับหน้าหลัก (Index)', 'Back to Home')}
         </RouteLink>
         <div>
           <span className="section-kicker">{kicker}</span>
@@ -71,15 +73,16 @@ function PageBanner({ kicker, title, subtitle }) {
 /* ==================== 1. ABOUT PAGE (/about) ==================== */
 export function AboutPage() {
   const { schoolInfo } = useSchoolStore();
+  const { lang, t, tr } = useLang();
   const [identityTab, setIdentityTab] = useState('philosophy');
-  const currentId = SCHOOL_IDENTITY[identityTab];
+  const currentId = lang === 'en' ? IDENTITY_EN[identityTab] : SCHOOL_IDENTITY[identityTab];
 
   return (
     <div>
       <PageBanner
         kicker="ABOUT SRIKHWANMUANG SCHOOL"
-        title={`ประวัติ วิสัยทัศน์ และอัตลักษณ์ ${schoolInfo.nameTh}`}
-        subtitle={`${schoolInfo.districtTh} • ก่อตั้ง ${schoolInfo.foundedYear}`}
+        title={t(`ประวัติ วิสัยทัศน์ และอัตลักษณ์ ${schoolInfo.nameTh}`, `History, Vision & Identity — ${schoolInfo.nameEn}`)}
+        subtitle={t(`${schoolInfo.districtTh} • ก่อตั้ง ${schoolInfo.foundedYear}`, `${schoolInfo.districtEn} • Founded 1982 (B.E. 2525)`)}
       />
       <section className="section">
         <div className="container">
@@ -93,7 +96,7 @@ export function AboutPage() {
                     className={`pill-btn ${identityTab === key ? 'is-active' : ''}`}
                     onClick={() => setIdentityTab(key)}
                   >
-                    {item.label}
+                    {lang === 'en' ? IDENTITY_EN[key].label : item.label}
                   </button>
                 ))}
               </div>
@@ -104,20 +107,20 @@ export function AboutPage() {
             <div className="card" style={{ padding: 22 }}>
               <div className="fact-mini-grid">
                 <div className="fact-mini-card">
-                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>ก่อตั้งเมื่อ</div>
-                  <strong>{schoolInfo.foundedYear} ({schoolInfo.ageYears} ปี)</strong>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>{t('ก่อตั้งเมื่อ', 'Founded')}</div>
+                  <strong>{t(`${schoolInfo.foundedYear} (${schoolInfo.ageYears} ปี)`, `1982 / B.E. 2525 (${schoolInfo.ageYears} yrs)`)}</strong>
                 </div>
                 <div className="fact-mini-card">
-                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>ระดับที่เปิดสอน</div>
-                  <strong>{schoolInfo.stats.levels}</strong>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>{t('ระดับที่เปิดสอน', 'Grade Levels')}</div>
+                  <strong>{tr(schoolInfo.stats.levels)}</strong>
                 </div>
                 <div className="fact-mini-card">
-                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>ผู้อำนวยการ</div>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>{t('ผู้อำนวยการ', 'School Director')}</div>
                   <strong>{schoolInfo.director}</strong>
                 </div>
                 <div className="fact-mini-card">
-                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>ที่ตั้ง</div>
-                  <strong>อ.บ้านดุง จ.อุดรธานี</strong>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>{t('ที่ตั้ง', 'Location')}</div>
+                  <strong>{t('อ.บ้านดุง จ.อุดรธานี', 'Ban Dung, Udon Thani')}</strong>
                 </div>
               </div>
             </div>
@@ -131,6 +134,7 @@ export function AboutPage() {
 /* ==================== 2. STAFF PAGE (/staff) ==================== */
 export function StaffPage() {
   const { schoolInfo, staffList } = useSchoolStore();
+  const { t, tr } = useLang();
   const [staffDept, setStaffDept] = useState('ทุกฝ่าย');
   const depts = ['ทุกฝ่าย', 'ฝ่ายบริหาร', 'ระดับปฐมวัย', 'ระดับประถมศึกษา', 'ระดับมัธยมศึกษาตอนต้น'];
   const filteredStaff =
@@ -140,8 +144,8 @@ export function StaffPage() {
     <div>
       <PageBanner
         kicker="FACULTY & STAFF DIRECTORY"
-        title={`ทำเนียบผู้บริหารและบุคลากร ${schoolInfo.nameTh}`}
-        subtitle={`คณะผู้บริหาร ครูผู้สอน และบุคลากรทางการศึกษาทั้งหมด ${staffList.length} ท่าน`}
+        title={t(`ทำเนียบผู้บริหารและบุคลากร ${schoolInfo.nameTh}`, `${schoolInfo.nameEn} — Leadership & Faculty`)}
+        subtitle={t(`คณะผู้บริหาร ครูผู้สอน และบุคลากรทางการศึกษาทั้งหมด ${staffList.length} ท่าน`, `All ${staffList.length} school executives, homeroom teachers, and specialists`)}
       />
       <section className="section">
         <div className="container">
@@ -153,7 +157,7 @@ export function StaffPage() {
                 className={`pill-btn ${staffDept === d ? 'is-active' : ''}`}
                 onClick={() => setStaffDept(d)}
               >
-                {d}
+                {tr(d)}
               </button>
             ))}
           </div>
@@ -183,9 +187,9 @@ export function StaffPage() {
                   </div>
                 )}
                 <h2 style={{ margin: '0 0 4px', fontSize: '1rem' }}>{p.name}</h2>
-                <div style={{ fontSize: '0.84rem', color: 'var(--blue-600)', fontWeight: 600 }}>{p.role}</div>
+                <div style={{ fontSize: '0.84rem', color: 'var(--blue-600)', fontWeight: 600 }}>{tr(p.role)}</div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', marginTop: 6 }}>
-                  {p.dept} • {p.subject}
+                  {tr(p.dept)} • {p.subject}
                 </div>
               </article>
             ))}
@@ -199,6 +203,7 @@ export function StaffPage() {
 /* ==================== 3. ACHIEVEMENTS PAGE (/achievements) ==================== */
 export function AchievementsPage() {
   const { schoolInfo } = useSchoolStore();
+  const { t, tr } = useLang();
   const [prideGroup, setPrideGroup] = useState('ทั้งหมด');
   const filteredPride =
     prideGroup === 'ทั้งหมด' ? HALL_OF_PRIDE : HALL_OF_PRIDE.filter((a) => a.group === prideGroup);
@@ -207,8 +212,8 @@ export function AchievementsPage() {
     <div>
       <PageBanner
         kicker="HALL OF PRIDE"
-        title={`ทำเนียบเกียรติยศ ผลงานและรางวัล ${schoolInfo.nameTh}`}
-        subtitle="ความภาคภูมิใจของนักเรียน คณะครู และสถานศึกษาในระดับเขตพื้นที่และระดับประเทศ"
+        title={t(`ทำเนียบเกียรติยศ ผลงานและรางวัล ${schoolInfo.nameTh}`, `${schoolInfo.nameEn} — Hall of Pride`)}
+        subtitle={t('ความภาคภูมิใจของนักเรียน คณะครู และสถานศึกษาในระดับเขตพื้นที่และระดับประเทศ', 'Recognizing outstanding achievements of our students, teachers, and school')}
       />
       <section className="section">
         <div className="container">
@@ -220,7 +225,7 @@ export function AchievementsPage() {
                 className={`pill-btn ${prideGroup === g ? 'is-active' : ''}`}
                 onClick={() => setPrideGroup(g)}
               >
-                {g}
+                {tr(g)}
               </button>
             ))}
           </div>
@@ -228,12 +233,12 @@ export function AchievementsPage() {
             {filteredPride.map((aw) => (
               <article key={aw.id} className="card award-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span className="tag-badge gold">{aw.group}</span>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>ปี {aw.year}</span>
+                  <span className="tag-badge gold">{tr(aw.group)}</span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>{t(`ปี ${aw.year}`, `Year ${aw.year}`)}</span>
                 </div>
                 <h2 style={{ margin: '0 0 8px', fontSize: '1rem' }}>{aw.title}</h2>
                 <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
-                  ผู้ได้รับรางวัล: <strong>{aw.recipient}</strong>
+                  {t('ผู้ได้รับรางวัล:', 'Recipient:')} <strong>{aw.recipient}</strong>
                 </div>
               </article>
             ))}
@@ -247,6 +252,7 @@ export function AchievementsPage() {
 /* ==================== 4. NEWS PAGE (/news) ==================== */
 export function NewsPage() {
   const { schoolInfo, newsItems } = useSchoolStore();
+  const { t, tr } = useLang();
   const [cat, setCat] = useState('ทั้งหมด');
   const [selectedNews, setSelectedNews] = useState(null);
   const filtered = cat === 'ทั้งหมด' ? newsItems : newsItems.filter((n) => n.category === cat);
@@ -255,8 +261,8 @@ export function NewsPage() {
     <div>
       <PageBanner
         kicker="SCHOOL NEWS & ANNOUNCEMENTS"
-        title="ข่าวประชาสัมพันธ์และประกาศ"
-        subtitle={`ติดตามข่าวสารและกิจกรรมล่าสุดของ${schoolInfo.nameTh}`}
+        title={t('ข่าวประชาสัมพันธ์และประกาศ', 'News & Announcements')}
+        subtitle={t(`ติดตามข่าวสารและกิจกรรมล่าสุดของ${schoolInfo.nameTh}`, `Latest updates and announcements from ${schoolInfo.nameEn}`)}
       />
       <section className="section">
         <div className="container">
@@ -268,7 +274,7 @@ export function NewsPage() {
                 className={`pill-btn ${cat === c ? 'is-active' : ''}`}
                 onClick={() => setCat(c)}
               >
-                {c}
+                {tr(c)}
               </button>
             ))}
           </div>
@@ -363,20 +369,21 @@ function downloadIcsEvent(ev, schoolName) {
 
 export function CalendarPage() {
   const { schoolInfo, calendarEvents } = useSchoolStore();
+  const { t, tr } = useLang();
 
   return (
     <div>
       <PageBanner
         kicker="SCHOOL CALENDAR • iCal (.ics)"
-        title="ปฏิทินกิจกรรมและกำหนดการสำคัญ"
-        subtitle={`กำหนดการสอบ กิจกรรม และวันรับสมัครของ${schoolInfo.nameTh} สามารถดาวน์โหลดไฟล์ .ics ลงปฏิทินได้ทันที`}
+        title={t('ปฏิทินกิจกรรมและกำหนดการสำคัญ', 'School Calendar & Key Dates')}
+        subtitle={t(`กำหนดการสอบ กิจกรรม และวันรับสมัครของ${schoolInfo.nameTh} สามารถดาวน์โหลดไฟล์ .ics ลงปฏิทินได้ทันที`, `Academic schedules and school events for ${schoolInfo.nameEn} with .ics export`)}
       />
       <section className="section">
         <div className="container" style={{ maxWidth: 860 }}>
           <div className="card calendar-panel">
             <h2 style={{ margin: '0 0 14px', fontFamily: 'var(--font-serif)', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
               <CalendarDays size={22} color="#1668b8" />
-              รายการกิจกรรมทั้งหมด ({calendarEvents.length})
+              {t(`รายการกิจกรรมทั้งหมด (${calendarEvents.length})`, `All Scheduled Events (${calendarEvents.length})`)}
             </h2>
             {calendarEvents.map((ev) => (
               <div key={ev.id} className="calendar-event-row">
@@ -387,7 +394,7 @@ export function CalendarPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>{ev.title}</div>
-                    <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>{ev.location} • {ev.type}</div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>{ev.location} • {tr(ev.type)}</div>
                   </div>
                   <button
                     type="button"
@@ -395,7 +402,7 @@ export function CalendarPage() {
                     onClick={() => downloadIcsEvent(ev, schoolInfo.nameTh)}
                   >
                     <CalendarPlus size={14} />
-                    เพิ่มในปฏิทิน (.ics)
+                    {t('เพิ่มในปฏิทิน (.ics)', 'Add to Calendar (.ics)')}
                   </button>
                 </div>
               </div>
@@ -410,6 +417,7 @@ export function CalendarPage() {
 /* ==================== 6. SKM VIDEO NEWS PAGE (/skm-news) ==================== */
 export function SkmNewsPage() {
   const { videoNews } = useSchoolStore();
+  const { t } = useLang();
   const [selectedVideo, setSelectedVideo] = useState(null);
 
   const activeEmbedUrl = selectedVideo
@@ -419,20 +427,17 @@ export function SkmNewsPage() {
   return (
     <div>
       <PageBanner
-        kicker="SKM NEWS • วิดีโอข่าวโรงเรียน"
-        title="ศรีขวัญเมืองนิวส์ (SKM News)"
-        subtitle="รวมตอนรายงานข่าว กิจกรรมนักเรียน และวิดีโอจาก YouTube / Facebook ของโรงเรียนศรีขวัญเมือง"
+        kicker={t('SKM NEWS • วิดีโอข่าวโรงเรียน', 'SKM NEWS • SCHOOL VIDEO REPORTS')}
+        title={t('ศรีขวัญเมืองนิวส์ (SKM News)', 'Srikhwanmuang Video News (SKM News)')}
+        subtitle={t('รวมตอนรายงานข่าว กิจกรรมนักเรียน และวิดีโอจาก YouTube / Facebook ของโรงเรียนศรีขวัญเมือง', 'Campus highlights, student stories, and YouTube/Facebook video embeds')}
       />
       <section className="section section-dark" style={{ paddingTop: 28 }}>
         <div className="container">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
             <span className="tag-badge gold" style={{ padding: '6px 12px' }}>
               <Video size={14} style={{ marginRight: 6 }} />
-              ทั้งหมด {videoNews.length} ตอน
+              {t(`ทั้งหมด ${videoNews.length} ตอน`, `${videoNews.length} Episodes`)}
             </span>
-            <RouteLink to="/admin" className="btn btn-frosted" style={{ padding: '6px 14px', minHeight: 36, fontSize: '0.82rem' }}>
-              จัดการ / เพิ่มวิดีโอใน Admin
-            </RouteLink>
           </div>
           <div className="video-grid">
             {videoNews.map((vid) => (
@@ -508,6 +513,7 @@ export function SkmNewsPage() {
 /* ==================== 7. LEARNING MEDIA PAGE (/learning-media) ==================== */
 export function LearningMediaPage() {
   const { learningMedia } = useSchoolStore();
+  const { t, tr } = useLang();
   const [grade, setGrade] = useState('ทั้งหมด');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
@@ -524,8 +530,8 @@ export function LearningMediaPage() {
     <div>
       <PageBanner
         kicker="ONLINE TEACHING MEDIA HUB"
-        title="คลังสื่อการสอนออนไลน์ (อ.2 – ป.6)"
-        subtitle="รวบรวมบทเรียนวิดีโอ ใบงาน และสื่อโต้ตอบจาก DLTV สสวท. Project 14 และครูโรงเรียนศรีขวัญเมือง"
+        title={t('คลังสื่อการสอนออนไลน์ (อ.2 – ป.6)', 'Online Teaching Media Hub (K.2 – G.6)')}
+        subtitle={t('รวบรวมบทเรียนวิดีโอ ใบงาน และสื่อโต้ตอบจาก DLTV สสวท. Project 14 และครูโรงเรียนศรีขวัญเมือง', 'Digital video lessons, worksheets, and interactive media from DLTV & IPST Project 14')}
       />
       <section className="section section-dark" style={{ paddingTop: 24 }}>
         <div className="container">
@@ -536,7 +542,7 @@ export function LearningMediaPage() {
                 type="text"
                 className="media-search-input"
                 style={{ paddingLeft: 36, width: '100%' }}
-                placeholder="ค้นหาบทเรียน เช่น RT, NT, O-NET, Scratch, นิทาน..."
+                placeholder={t('ค้นหาบทเรียน เช่น RT, NT, O-NET, Scratch, นิทาน...', 'Search lessons (e.g., RT, NT, O-NET, Scratch)...')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -549,7 +555,7 @@ export function LearningMediaPage() {
                   className={`pill-btn ${grade === g ? 'is-active' : ''}`}
                   onClick={() => setGrade(g)}
                 >
-                  {g}
+                  {tr(g)}
                 </button>
               ))}
             </div>
@@ -559,14 +565,14 @@ export function LearningMediaPage() {
             {filtered.map((unit) => (
               <article key={unit.id} className="media-unit-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                  <span style={{ color: '#f5c443', fontWeight: 700 }}>{unit.grade} • {unit.subject}</span>
-                  <span style={{ color: '#cbd5e1' }}>{unit.items} สื่อ</span>
+                  <span style={{ color: '#93d0ff', fontWeight: 700 }}>{tr(unit.grade)} • {unit.subject}</span>
+                  <span style={{ color: '#cbd5e1' }}>{unit.items} {t('สื่อ', 'items')}</span>
                 </div>
                 <h2 style={{ margin: 0, fontSize: '0.98rem' }}>{unit.title}</h2>
                 <div style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>{unit.format} • {unit.source}</div>
                 <div style={{ marginTop: 'auto', paddingTop: 10 }}>
                   <button type="button" className="btn btn-gold" style={{ padding: '7px 14px', fontSize: '0.82rem' }} onClick={() => setSelected(unit)}>
-                    <BookOpen size={14} /> เปิดบทเรียน
+                    <BookOpen size={14} /> {t('เปิดบทเรียน', 'Open Lesson')}
                   </button>
                 </div>
               </article>
@@ -598,6 +604,7 @@ export function LearningMediaPage() {
 /* ==================== 8. DATA CENTER PAGE (/data-center) ==================== */
 export function DataCenterPage() {
   const { schoolInfo } = useSchoolStore();
+  const { t, tr } = useLang();
   const [enrollYear, setEnrollYear] = useState(2569);
   const enroll = ENROLLMENT_BY_YEAR[enrollYear];
   const maxCount = Math.max(...enroll.levels.map((l) => l.count));
@@ -606,8 +613,8 @@ export function DataCenterPage() {
     <div>
       <PageBanner
         kicker="SCHOOL BIG DATA DASHBOARD"
-        title={`แดชบอร์ดข้อมูลสารสนเทศ ${schoolInfo.nameTh}`}
-        subtitle="สถิติจำนวนนักเรียน อ.2–ป.6 และความคืบหน้าแผนปฏิบัติการงบประมาณประจำปี"
+        title={t(`แดชบอร์ดข้อมูลสารสนเทศ ${schoolInfo.nameTh}`, `${schoolInfo.nameEn} — Big Data Dashboard`)}
+        subtitle={t('สถิติจำนวนนักเรียน อบ.2–ม.3 และความคืบหน้าแผนปฏิบัติการงบประมาณประจำปี', 'Enrollment analytics (K.2–M.3) and annual budget transparency')}
       />
       <section className="section">
         <div className="container">
@@ -615,33 +622,38 @@ export function DataCenterPage() {
             <div className="card" style={{ padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.2rem' }}>จำนวนนักเรียนรายชั้น (อ.2 – ป.6)</h2>
+                  <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.2rem' }}>{t('จำนวนนักเรียนรายชั้น (อบ.2 – ม.3)', 'Enrollment by Grade Level')}</h2>
                   <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                    รวม {enroll.total} คน • ชาย {enroll.male} / หญิง {enroll.female} • ครูต่อนักเรียน {enroll.ratio}
+                    {t(
+                      `รวม ${enroll.total} คน • ชาย ${enroll.male} / หญิง ${enroll.female} • ครูต่อนักเรียน ${enroll.ratio}`,
+                      `Total ${enroll.total} • Male ${enroll.male} / Female ${enroll.female} • Teacher Ratio ${enroll.ratio}`
+                    )}
                   </div>
                 </div>
                 <div className="pill-row">
                   {[2569, 2568].map((y) => (
-                    <button key={y} type="button" className={`pill-btn ${enrollYear === y ? 'is-active' : ''}`} onClick={() => setEnrollYear(y)}>ปี {y}</button>
+                    <button key={y} type="button" className={`pill-btn ${enrollYear === y ? 'is-active' : ''}`} onClick={() => setEnrollYear(y)}>
+                      {t(`ปี ${y}`, `Year ${y}`)}
+                    </button>
                   ))}
                 </div>
               </div>
               <div className="bar-chart-rows">
                 {enroll.levels.map((row) => (
                   <div key={row.level} className="bar-row">
-                    <strong>{row.level}</strong>
+                    <strong>{tr(row.level)}</strong>
                     <div className="bar-track">
                       <div className="bar-fill" style={{ width: `${Math.round((row.count / maxCount) * 100)}%` }} />
                     </div>
-                    <span style={{ textAlign: 'right', fontWeight: 600 }}>{row.count} คน</span>
+                    <span style={{ textAlign: 'right', fontWeight: 600 }}>{row.count} {t('คน', '')}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="card" style={{ padding: 24 }}>
-              <h2 style={{ margin: '0 0 6px', fontFamily: 'var(--font-serif)', fontSize: '1.2rem' }}>แผนปฏิบัติการและงบประมาณ ปี 2569</h2>
-              <p style={{ margin: '0 0 16px', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>ความโปร่งใส 23 โครงการ ใน 3 แผนงาน</p>
+              <h2 style={{ margin: '0 0 6px', fontFamily: 'var(--font-serif)', fontSize: '1.2rem' }}>{t('แผนปฏิบัติการและงบประมาณ ปี 2569', 'Action Plan & Budget (2026)')}</h2>
+              <p style={{ margin: '0 0 16px', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>{t('ความโปร่งใส 23 โครงการ ใน 3 แผนงาน', '23 projects across 3 strategic plans')}</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {BUDGET_PLANS.map((b) => (
                   <div key={b.plan}>
@@ -653,7 +665,7 @@ export function DataCenterPage() {
                       <div className="bar-fill" style={{ width: `${b.progress}%` }} />
                     </div>
                     <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', marginTop: 4 }}>
-                      {b.projects} โครงการ • งบประมาณ {b.budget}
+                      {t(`${b.projects} โครงการ • งบประมาณ ${b.budget}`, `${b.projects} projects • Budget ${b.budget}`)}
                     </div>
                   </div>
                 ))}
@@ -668,6 +680,7 @@ export function DataCenterPage() {
 
 /* ==================== 9. SAR REPORT PAGE (/sar) ==================== */
 export function SarPage() {
+  const { t, tr } = useLang();
   const [sarSort, setSarSort] = useState('code');
   const [expandedStds, setExpandedStds] = useState({ 'std-1': true, 'std-2': true, 'std-3': true });
   const sortedStds = [...SAR_STANDARDS].sort((a, b) =>
@@ -677,15 +690,15 @@ export function SarPage() {
   return (
     <div>
       <PageBanner
-        kicker="SAR QUALITY ASSESSMENT • ปี 2568"
-        title="รายงานการประเมินตนเองของสถานศึกษา (SAR) — 86.60% (ยอดเยี่ยม)"
-        subtitle="ตรวจสอบคะแนนประเมินคุณภาพทั้ง 3 มาตรฐานและตัวชี้วัดเทียบค่าเป้าหมาย"
+        kicker="SAR QUALITY ASSESSMENT • 2568"
+        title={t('รายงานการประเมินตนเองของสถานศึกษา (SAR) — 86.60% (ยอดเยี่ยม)', 'Self-Assessment Report (SAR) — 86.60% (Excellent)')}
+        subtitle={t('ตรวจสอบคะแนนประเมินคุณภาพทั้ง 3 มาตรฐานและตัวชี้วัดเทียบค่าเป้าหมาย', 'Quality scores across all 3 national standards vs benchmark targets')}
       />
       <section className="section section-dark" style={{ paddingTop: 28 }}>
         <div className="container" style={{ maxWidth: 920 }}>
           <div className="pill-row" style={{ marginBottom: 18 }}>
-            <button type="button" className={`pill-btn ${sarSort === 'code' ? 'is-active' : ''}`} onClick={() => setSarSort('code')}>เรียงตามมาตรฐาน</button>
-            <button type="button" className={`pill-btn ${sarSort === 'score' ? 'is-active' : ''}`} onClick={() => setSarSort('score')}>คะแนนสูง → ต่ำ</button>
+            <button type="button" className={`pill-btn ${sarSort === 'code' ? 'is-active' : ''}`} onClick={() => setSarSort('code')}>{t('เรียงตามมาตรฐาน', 'Sort by Standard')}</button>
+            <button type="button" className={`pill-btn ${sarSort === 'score' ? 'is-active' : ''}`} onClick={() => setSarSort('score')}>{t('คะแนนสูง → ต่ำ', 'Score High → Low')}</button>
           </div>
           {sortedStds.map((std) => {
             const isOpen = !!expandedStds[std.id];
@@ -697,11 +710,11 @@ export function SarPage() {
                   onClick={() => setExpandedStds((prev) => ({ ...prev, [std.id]: !prev[std.id] }))}
                 >
                   <div>
-                    <div style={{ fontSize: '0.78rem', color: '#f5c443', fontWeight: 700 }}>{std.code} • ระดับ{std.level}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#93d0ff', fontWeight: 700 }}>{tr(std.code)} • {tr(std.level)}</div>
                     <div style={{ fontWeight: 600 }}>{std.title}</div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <strong style={{ color: '#f5c443' }}>{std.score.toFixed(1)}%</strong>
+                    <strong style={{ color: '#93d0ff' }}>{std.score.toFixed(1)}%</strong>
                     {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                   </div>
                 </button>
@@ -711,7 +724,7 @@ export function SarPage() {
                       <div key={ind.code} className="sar-indicator">
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem' }}>
                           <span>{ind.code} {ind.name}</span>
-                          <strong style={{ color: ind.score >= ind.target ? '#86efac' : '#fde047' }}>{ind.score}% (เป้า {ind.target}%)</strong>
+                          <strong style={{ color: ind.score >= ind.target ? '#86efac' : '#fde047' }}>{ind.score}% ({t('เป้า', 'Target')} {ind.target}%)</strong>
                         </div>
                         <div className="sar-progress-track">
                           <div className="sar-progress-fill" style={{ width: `${ind.score}%` }} />
@@ -732,43 +745,44 @@ export function SarPage() {
 
 /* ==================== 10. O-NET PAGE (/onet) ==================== */
 export function OnetPage() {
+  const { t, tr } = useLang();
   const [showSeries, setShowSeries] = useState({ school: true, district: true, national: true });
 
   return (
     <div>
       <PageBanner
         kicker="NATIONAL TEST COMPARISON"
-        title="เปรียบเทียบผลทดสอบทางการศึกษาระดับชาติ (O-NET ป.6)"
-        subtitle="เปรียบเทียบคะแนนเฉลี่ยโรงเรียนศรีขวัญเมือง กับ สพป.อุดรธานี เขต 3 และระดับประเทศ"
+        title={t('เปรียบเทียบผลทดสอบทางการศึกษาระดับชาติ (O-NET ป.6)', 'National O-NET Benchmark Comparison (Grade 6)')}
+        subtitle={t('เปรียบเทียบคะแนนเฉลี่ยโรงเรียนศรีขวัญเมือง กับ สพป.อุดรธานี เขต 3 และระดับประเทศ', 'Srikhwanmuang School average scores vs Udon Thani PESAO 3 and National averages')}
       />
       <section className="section section-dark" style={{ paddingTop: 28 }}>
         <div className="container" style={{ maxWidth: 820 }}>
           <div className="onet-panel">
             <h2 style={{ margin: '0 0 14px', fontFamily: 'var(--font-serif)', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <TrendingUp size={20} color="#f5c443" />
-              คะแนนเฉลี่ยรายวิชา O-NET ป.6 ปีการศึกษา 2568
+              <TrendingUp size={20} color="#93d0ff" />
+              {t('คะแนนเฉลี่ยรายวิชา O-NET ป.6 ปีการศึกษา 2568', 'O-NET Grade 6 Average Scores (2025)')}
             </h2>
             <div className="pill-row" style={{ marginBottom: 20 }}>
-              <button type="button" className={`pill-btn ${showSeries.school ? 'is-active' : ''}`} onClick={() => setShowSeries((s) => ({ ...s, school: !s.school }))}>โรงเรียนศรีขวัญเมือง</button>
-              <button type="button" className={`pill-btn ${showSeries.district ? 'is-active' : ''}`} onClick={() => setShowSeries((s) => ({ ...s, district: !s.district }))}>สพป.อุดรธานี เขต 3</button>
-              <button type="button" className={`pill-btn ${showSeries.national ? 'is-active' : ''}`} onClick={() => setShowSeries((s) => ({ ...s, national: !s.national }))}>ระดับประเทศ</button>
+              <button type="button" className={`pill-btn ${showSeries.school ? 'is-active' : ''}`} onClick={() => setShowSeries((s) => ({ ...s, school: !s.school }))}>{t('โรงเรียนศรีขวัญเมือง', 'School')}</button>
+              <button type="button" className={`pill-btn ${showSeries.district ? 'is-active' : ''}`} onClick={() => setShowSeries((s) => ({ ...s, district: !s.district }))}>{t('สพป.อุดรธานี เขต 3', 'District')}</button>
+              <button type="button" className={`pill-btn ${showSeries.national ? 'is-active' : ''}`} onClick={() => setShowSeries((s) => ({ ...s, national: !s.national }))}>{t('ระดับประเทศ', 'National')}</button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
               {ONET_DATA.map((row) => (
                 <div key={row.subject}>
-                  <div style={{ fontSize: '0.92rem', fontWeight: 600, marginBottom: 6 }}>{row.subject}</div>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 600, marginBottom: 6 }}>{tr(row.subject)}</div>
                   {showSeries.school && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.82rem' }}>
-                      <span style={{ width: 84, color: '#f5c443' }}>โรงเรียน</span>
+                      <span style={{ width: 84, color: '#ff9ca6' }}>{t('โรงเรียน', 'School')}</span>
                       <div className="sar-progress-track" style={{ flex: 1, marginTop: 0 }}>
-                        <div style={{ width: `${row.school}%`, height: '100%', borderRadius: 999, background: '#f5c443' }} />
+                        <div style={{ width: `${row.school}%`, height: '100%', borderRadius: 999, background: '#c22737' }} />
                       </div>
                       <strong style={{ width: 42, textAlign: 'right' }}>{row.school}</strong>
                     </div>
                   )}
                   {showSeries.district && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.82rem', marginTop: 5 }}>
-                      <span style={{ width: 84, color: '#7dd3fc' }}>เขตพื้นที่</span>
+                      <span style={{ width: 84, color: '#93d0ff' }}>{t('เขตพื้นที่', 'District')}</span>
                       <div className="sar-progress-track" style={{ flex: 1, marginTop: 0 }}>
                         <div style={{ width: `${row.district}%`, height: '100%', borderRadius: 999, background: '#38bdf8' }} />
                       </div>
@@ -777,7 +791,7 @@ export function OnetPage() {
                   )}
                   {showSeries.national && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.82rem', marginTop: 5 }}>
-                      <span style={{ width: 84, color: '#cbd5e1' }}>ประเทศ</span>
+                      <span style={{ width: 84, color: '#cbd5e1' }}>{t('ประเทศ', 'National')}</span>
                       <div className="sar-progress-track" style={{ flex: 1, marginTop: 0 }}>
                         <div style={{ width: `${row.national}%`, height: '100%', borderRadius: 999, background: '#94a3b8' }} />
                       </div>
@@ -807,12 +821,13 @@ function triggerDownload(filename, content, mime) {
 
 export function OpenDataPage() {
   const { schoolInfo } = useSchoolStore();
+  const { t } = useLang();
   const enroll = ENROLLMENT_BY_YEAR[2569];
 
   const datasets = [
     {
-      title: 'สถิตินักเรียนรายชั้น ปีการศึกษา 2569 (อ.2 – ป.6)',
-      desc: 'จำนวนนักเรียนแยกตามระดับชั้นและเพศของโรงเรียนศรีขวัญเมือง',
+      title: t('สถิตินักเรียนรายชั้น ปีการศึกษา 2569 (อบ.2 – ม.3)', 'Enrollment Statistics by Grade — Year 2026 (K.2 – M.3)'),
+      desc: t('จำนวนนักเรียนแยกตามระดับชั้นและเพศของโรงเรียนศรีขวัญเมือง', 'Student counts broken down by grade level and gender'),
       csv: () => {
         const rows = ['Year,Grade,Count', ...enroll.levels.map((l) => `2569,${l.level},${l.count}`)];
         triggerDownload('skm-students-2569.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
@@ -820,8 +835,8 @@ export function OpenDataPage() {
       json: () => triggerDownload('skm-students-2569.json', JSON.stringify(enroll, null, 2), 'application/json'),
     },
     {
-      title: 'รายงานผลประเมินคุณภาพ SAR และคะแนน O-NET ป.6',
-      desc: 'ชุดข้อมูลคะแนนรายมาตรฐาน SAR 3 มาตรฐานและคะแนนเปรียบเทียบ O-NET',
+      title: t('รายงานผลประเมินคุณภาพ SAR และคะแนน O-NET ป.6', 'SAR Quality Assessment & O-NET Grade 6 Scores'),
+      desc: t('ชุดข้อมูลคะแนนรายมาตรฐาน SAR 3 มาตรฐานและคะแนนเปรียบเทียบ O-NET', 'Quality assessment standards and O-NET benchmark comparison data'),
       csv: () => {
         const rows = ['Subject,School,District,National', ...ONET_DATA.map((r) => `${r.subject},${r.school},${r.district},${r.national}`)];
         triggerDownload('skm-onet-2568.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
@@ -829,8 +844,8 @@ export function OpenDataPage() {
       json: () => triggerDownload('skm-sar-onet.json', JSON.stringify({ sar: SAR_STANDARDS, onet: ONET_DATA }, null, 2), 'application/json'),
     },
     {
-      title: 'แผนปฏิบัติการและงบประมาณประจำปี 2569',
-      desc: 'ความโปร่งใสโครงการและอัตราการเบิกจ่ายงบประมาณตามแผนงาน',
+      title: t('แผนปฏิบัติการและงบประมาณประจำปี 2569', 'Annual Action Plan & Budget (2026)'),
+      desc: t('ความโปร่งใสโครงการและอัตราการเบิกจ่ายงบประมาณตามแผนงาน', 'Project transparency and budget disbursement rates by strategic plan'),
       csv: () => {
         const rows = ['Plan,Projects,Budget,ProgressPct', ...BUDGET_PLANS.map((b) => `"${b.plan}",${b.projects},"${b.budget}",${b.progress}`)];
         triggerDownload('skm-budget-2569.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
@@ -843,8 +858,8 @@ export function OpenDataPage() {
     <div>
       <PageBanner
         kicker="OPEN DATA CATALOG • CC BY 4.0"
-        title={`ชุดข้อมูลเปิดเพื่อสาธารณะ ${schoolInfo.nameTh}`}
-        subtitle="เผยแพร่ข้อมูลในรูปแบบมาตรฐานเปิด (CSV / JSON) เพื่อความโปร่งใสและนำไปใช้ประโยชน์ทางวิชาการ"
+        title={t(`ชุดข้อมูลเปิดเพื่อสาธารณะ ${schoolInfo.nameTh}`, `${schoolInfo.nameEn} — Public Open Data`)}
+        subtitle={t('เผยแพร่ข้อมูลในรูปแบบมาตรฐานเปิด (CSV / JSON) เพื่อความโปร่งใสและนำไปใช้ประโยชน์ทางวิชาการ', 'Download public datasets in standard CSV / JSON formats under CC BY 4.0')}
       />
       <section className="section">
         <div className="container" style={{ maxWidth: 920, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -877,14 +892,15 @@ export function OpenDataPage() {
 
 /* ==================== 12. CAMPUS EXPLORER PAGE (/campus) ==================== */
 export function CampusPage() {
+  const { t } = useLang();
   const [selectedBuilding, setSelectedBuilding] = useState(CAMPUS_BUILDINGS[0]);
 
   return (
     <div>
       <PageBanner
         kicker="CAMPUS EXPLORER"
-        title="สำรวจอาคารสถานที่และแหล่งเรียนรู้"
-        subtitle="ดูรายละเอียดอาคารเรียน ห้องปฏิบัติการ และพื้นที่การเรียนรู้ของโรงเรียนศรีขวัญเมือง"
+        title={t('สำรวจอาคารสถานที่และแหล่งเรียนรู้', 'Campus Facilities & Learning Spaces')}
+        subtitle={t('ดูรายละเอียดอาคารเรียน ห้องปฏิบัติการ และพื้นที่การเรียนรู้ของโรงเรียนศรีขวัญเมือง', 'Explore classrooms, science/computer labs, library, and multipurpose spaces')}
       />
       <section className="section">
         <div className="container">
@@ -897,9 +913,9 @@ export function CampusPage() {
                 <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>{selectedBuilding.desc}</p>
               </div>
               <div style={{ display: 'flex', gap: 18, marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-light)', fontSize: '0.82rem', color: 'var(--ink-muted)', flexWrap: 'wrap' }}>
-                <span>สร้างเมื่อ: <strong>{selectedBuilding.yearBuilt}</strong></span>
-                <span>พื้นที่: <strong>{selectedBuilding.rooms}</strong></span>
-                <span>รองรับสูงสุด: <strong>{selectedBuilding.capacity}</strong></span>
+                <span>{t('สร้างเมื่อ:', 'Built:')} <strong>{selectedBuilding.yearBuilt}</strong></span>
+                <span>{t('พื้นที่:', 'Spaces:')} <strong>{selectedBuilding.rooms}</strong></span>
+                <span>{t('รองรับสูงสุด:', 'Capacity:')} <strong>{selectedBuilding.capacity}</strong></span>
               </div>
             </div>
 
@@ -928,6 +944,7 @@ export function CampusPage() {
 
 /* ==================== 13. OBEC E-SERVICE DIRECTORY PAGE (/obec-eservice) ==================== */
 export function ObecEServicePage() {
+  const { t, tr } = useLang();
   const [obecCat, setObecCat] = useState('ทั้งหมด');
   const cats = ['ทั้งหมด', 'ข้อมูลสารสนเทศ', 'บุคลากรและเงินเดือน', 'วิชาการและการแข่งขัน', 'งบประมาณและพัสดุ', 'ดูแลนักเรียน'];
   const filteredObec = obecCat === 'ทั้งหมด' ? OBEC_ESERVICES : OBEC_ESERVICES.filter((i) => i.category === obecCat);
@@ -936,15 +953,15 @@ export function ObecEServicePage() {
     <div>
       <PageBanner
         kicker="OBEC & DISTRICT E-SERVICES"
-        title="รวมระบบ E-Service สพฐ. และ สพป.อุดรธานี เขต 3"
-        subtitle="ศูนย์รวมทางลัดระบบงานอิเล็กทรอนิกส์สำหรับครูและบุคลากรทางการศึกษา"
+        title={t('รวมระบบ E-Service สพฐ. และ สพป.อุดรธานี เขต 3', 'OBEC & Udon Thani PESAO 3 E-Service Directory')}
+        subtitle={t('ศูนย์รวมทางลัดระบบงานอิเล็กทรอนิกส์สำหรับครูและบุคลากรทางการศึกษา', 'Quick directory of Ministry of Education & OBEC electronic systems for staff')}
       />
       <section className="section">
         <div className="container">
           <div className="pill-row">
             {cats.map((c) => (
               <button key={c} type="button" className={`pill-btn ${obecCat === c ? 'is-active' : ''}`} onClick={() => setObecCat(c)}>
-                {c}
+                {tr(c)}
               </button>
             ))}
           </div>
@@ -956,7 +973,7 @@ export function ObecEServicePage() {
                   <ExternalLink size={14} color="var(--ink-muted)" />
                 </div>
                 <span style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>{sys.desc}</span>
-                <span style={{ fontSize: '0.72rem', color: 'var(--blue-600)', fontWeight: 600 }}>{sys.category}</span>
+                <span style={{ fontSize: '0.72rem', color: 'var(--blue-600)', fontWeight: 600 }}>{tr(sys.category)}</span>
               </div>
             ))}
           </div>

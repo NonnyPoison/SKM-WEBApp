@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useSchoolStore } from '../context/SchoolStoreContext';
 import { RouteLink } from '../context/RouterContext';
+import { useLang } from '../context/LangContext';
 import { readAndResizeImage } from '../utils/imageUpload';
 import { parseVideoEmbed } from '../utils/videoEmbed';
 import { STUDENT_CLASSES } from '../data/studentsData';
@@ -72,6 +73,7 @@ export function AdminPage() {
     resetAllData,
   } = useSchoolStore();
 
+  const { t } = useLang();
   const [ghModalOpen, setGhModalOpen] = useState(false);
   const [ghConfig, setGhConfig] = useState(() => loadGithubConfig());
 
@@ -259,14 +261,14 @@ export function AdminPage() {
       <section className="section section-dark" style={{ padding: '32px 0' }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
           <div>
-            <RouteLink to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem', color: '#f5c443', marginBottom: 8 }}>
-              <ArrowLeft size={15} /> กลับดูหน้าเว็บไซต์โรงเรียน
+            <RouteLink to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem', color: '#93d0ff', marginBottom: 8 }}>
+              <ArrowLeft size={15} /> {t('กลับดูหน้าเว็บไซต์โรงเรียน', 'Back to School Website')}
             </RouteLink>
             <h1 className="section-title" style={{ margin: 0 }}>
-              ระบบจัดการข้อมูลโรงเรียน (Admin CMS)
+              {t('ระบบจัดการข้อมูลโรงเรียน (Admin CMS)', 'School Administration CMS')}
             </h1>
             <p className="section-subtitle">
-              แก้ไขข้อมูลทั่วไป เพิ่ม/แก้ไข/ลบข่าว ปฏิทิน บุคลากร คลังสื่อ และอัปเดตสถานะคำร้องแบบเรียลไทม์
+              {t('แก้ไขข้อมูลทั่วไป เพิ่ม/แก้ไข/ลบข่าว วิดีโอ ปฏิทิน บุคลากร นักเรียน และบันทึกลงฐานข้อมูล GitHub', 'Manage school info, news, videos, calendar, faculty, students, and sync to GitHub DB')}
             </p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -380,25 +382,25 @@ export function AdminPage() {
 
           <div className="pill-row" style={{ marginBottom: 24 }}>
             <button type="button" className={`pill-btn ${tab === 'school' ? 'is-active' : ''}`} onClick={() => setTab('school')}>
-              <Settings size={14} style={{ marginRight: 6 }} /> ข้อมูลโรงเรียน & KPI
+              <Settings size={14} style={{ marginRight: 6 }} /> {t('ข้อมูลโรงเรียน & KPI', 'School Info & KPI')}
             </button>
             <button type="button" className={`pill-btn ${tab === 'news' ? 'is-active' : ''}`} onClick={() => setTab('news')}>
-              <Newspaper size={14} style={{ marginRight: 6 }} /> จัดการข่าว ({newsItems.length})
+              <Newspaper size={14} style={{ marginRight: 6 }} /> {t('จัดการข่าว', 'News')} ({newsItems.length})
             </button>
             <button type="button" className={`pill-btn ${tab === 'videos' ? 'is-active' : ''}`} onClick={() => setTab('videos')}>
-              <Video size={14} style={{ marginRight: 6 }} /> วิดีโอข่าว ({videoNews.length})
+              <Video size={14} style={{ marginRight: 6 }} /> {t('วิดีโอข่าว', 'Videos')} ({videoNews.length})
             </button>
             <button type="button" className={`pill-btn ${tab === 'calendar' ? 'is-active' : ''}`} onClick={() => setTab('calendar')}>
-              <CalendarDays size={14} style={{ marginRight: 6 }} /> ปฏิทิน ({calendarEvents.length})
+              <CalendarDays size={14} style={{ marginRight: 6 }} /> {t('ปฏิทิน', 'Calendar')} ({calendarEvents.length})
             </button>
             <button type="button" className={`pill-btn ${tab === 'staff' ? 'is-active' : ''}`} onClick={() => setTab('staff')}>
-              <Users size={14} style={{ marginRight: 6 }} /> บุคลากร ({staffList.length})
+              <Users size={14} style={{ marginRight: 6 }} /> {t('บุคลากร', 'Faculty')} ({staffList.length})
             </button>
             <button type="button" className={`pill-btn ${tab === 'students' ? 'is-active' : ''}`} onClick={() => setTab('students')}>
-              <GraduationCap size={14} style={{ marginRight: 6 }} /> นักเรียน ({(studentsByYear[activeStudentYear] || []).length})
+              <GraduationCap size={14} style={{ marginRight: 6 }} /> {t('นักเรียน', 'Students')} ({(studentsByYear[activeStudentYear] || []).length})
             </button>
             <button type="button" className={`pill-btn ${tab === 'media' ? 'is-active' : ''}`} onClick={() => setTab('media')}>
-              <BookOpen size={14} style={{ marginRight: 6 }} /> คลังสื่อ ({learningMedia.length})
+              <BookOpen size={14} style={{ marginRight: 6 }} /> {t('คลังสื่อ', 'Media')} ({learningMedia.length})
             </button>
           </div>
 

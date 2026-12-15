@@ -13,16 +13,19 @@ import {
 } from 'lucide-react';
 import { useSchoolStore } from '../context/SchoolStoreContext';
 import { useRouter } from '../context/RouterContext';
+import { useLang } from '../context/LangContext';
 import { CAMPUS_BUILDINGS, SAMPLE_CERTIFICATES } from '../data/schoolData';
 import { answerFromSiteOnly } from '../utils/schoolAiAssistant';
 import { assetUrl } from '../utils/assetUrl';
 
 const PROMPTS_BY_PERSONA = {
-  parent: ['สมัครเรียน อ.2 / ป.1 / ม.1', 'ผู้อำนวยการชื่ออะไร', 'ขอใบรับรอง ปพ.1 / ปพ.7', 'ข่าวล่าสุดของโรงเรียน'],
+  parent: ['อัตลักษณ์คืออะไร', 'ผู้อำนวยการชื่ออะไร', 'ครูประจำชั้น ม.2/2', 'ข่าวล่าสุดของโรงเรียน'],
   student: ['ใครสอนคอมพิวเตอร์', 'เปิดคลังสื่อการสอน', 'ปฏิทินสอบกลางภาค', 'ดูผล O-NET ป.6'],
-  teacher: ['ระบบ E-Service สพฐ.', 'จองห้องประชุม / อาคาร', 'ดาวน์โหลด Open Data', 'เข้าหน้า Admin CMS'],
+  teacher: ['ระบบ E-Service สพฐ.', 'มีนักเรียนกี่คน', 'ดาวน์โหลด Open Data', 'เข้าหน้า Admin CMS'],
   visitor: ['ผู้อำนวยการชื่ออะไร', 'ดูรายงาน SAR 2568', 'ติดต่อโรงเรียนศรีขวัญเมือง', 'ข่าวล่าสุดของโรงเรียน'],
 };
+
+const PROMPTS_EN = ['School identity', 'School Director', 'Student count', 'SAR 2025 report'];
 
 export function GlobalOverlays({
   persona = 'parent',
@@ -39,6 +42,7 @@ export function GlobalOverlays({
 }) {
   const store = useSchoolStore();
   const { schoolInfo, newsItems, learningMedia, staffList } = store;
+  const { lang, t } = useLang();
   const { navigate } = useRouter();
 
   const [showWelcome, setShowWelcome] = useState(() => {
@@ -122,7 +126,7 @@ export function GlobalOverlays({
     setChatInput('');
   }
 
-  const chatPrompts = PROMPTS_BY_PERSONA[persona] || PROMPTS_BY_PERSONA.parent;
+  const chatPrompts = lang === 'en' ? PROMPTS_EN : PROMPTS_BY_PERSONA[persona] || PROMPTS_BY_PERSONA.parent;
 
   const q = searchQuery.trim().toLowerCase();
   const searchResults =
@@ -160,25 +164,30 @@ export function GlobalOverlays({
           <div className="modal-dialog" style={{ maxWidth: 500 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div>
-                <span className="tag-badge gold">{schoolInfo.districtTh}</span>
+                <span className="tag-badge gold">{t(schoolInfo.districtTh, schoolInfo.districtEn)}</span>
                 <h3 style={{ margin: '8px 0 0', fontFamily: 'var(--font-serif)' }}>
-                  ยินดีต้อนรับสู่ {schoolInfo.nameTh}
+                  {t(`ยินดีต้อนรับสู่ ${schoolInfo.nameTh}`, `Welcome to ${schoolInfo.nameEn}`)}
                 </h3>
               </div>
-              <button type="button" className="modal-close-btn" onClick={closeWelcome} aria-label="ปิด">
+              <button type="button" className="modal-close-btn" onClick={closeWelcome} aria-label={t('ปิด', 'Close')}>
                 <X size={18} />
               </button>
             </div>
-            <img src={assetUrl('/images/campus-hero.jpg')} alt={schoolInfo.nameTh} style={{ width: '100%', borderRadius: 10, marginBottom: 12 }} />
+            <img src={assetUrl('/images/campus-hero.jpg')} alt={t(schoolInfo.nameTh, schoolInfo.nameEn)} style={{ width: '100%', borderRadius: 10, marginBottom: 12 }} />
             <p style={{ margin: '0 0 14px', fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-              เปิดใช้งานระบบเว็บไซต์โฉมใหม่ แยกหน้าบริการครบวงจร พร้อมหน้า <strong>Admin CMS</strong> สำหรับแก้ไขและเพิ่มข้อมูลได้ทันที
+              {t(
+                'เปิดใช้งานระบบเว็บไซต์โฉมใหม่ แยกหน้าบริการครบวงจร พร้อมข้อมูลนักเรียน School Big Data และวิดีโอข่าวโรงเรียน',
+                'Explore our redesigned school web app featuring Student Directory, School Big Data, SAR Reports, and SKM Video News.'
+              )}
             </p>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
                 <input type="checkbox" checked={dontShowToday} onChange={(e) => setDontShowToday(e.target.checked)} />
-                ไม่ต้องแสดงอีกในวันนี้
+                {t('ไม่ต้องแสดงอีกในวันนี้', "Don't show again today")}
               </label>
-              <button type="button" className="btn btn-blue" onClick={closeWelcome}>เข้าสู่เว็บไซต์</button>
+              <button type="button" className="btn btn-blue" onClick={closeWelcome}>
+                {t('เข้าสู่เว็บไซต์', 'Enter Website')}
+              </button>
             </div>
           </div>
         </div>
@@ -190,7 +199,7 @@ export function GlobalOverlays({
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Search size={18} color="var(--blue-600)" />
-                <strong>ค้นหาข้อมูล{schoolInfo.nameTh} (Ctrl+K)</strong>
+                <strong>{t(`ค้นหาข้อมูล${schoolInfo.nameTh} (Ctrl+K)`, `Search ${schoolInfo.nameEn} (Ctrl+K)`)}</strong>
               </div>
               <button type="button" className="modal-close-btn" onClick={() => setSearchOpen(false)}><X size={18} /></button>
             </div>
@@ -198,7 +207,7 @@ export function GlobalOverlays({
               type="text"
               autoFocus
               className="form-input"
-              placeholder="พิมพ์อย่างน้อย 2 ตัวอักษร เช่น รับสมัคร, Scratch, ศิลปหัตถกรรม, ห้องสมุด..."
+              placeholder={t('พิมพ์อย่างน้อย 2 ตัวอักษร เช่น รับสมัคร, Scratch, ศิลปหัตถกรรม, ห้องสมุด...', 'Type at least 2 characters to search news, staff, or media...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -323,28 +332,37 @@ export function GlobalOverlays({
 
       {showCookie && (
         <div className="cookie-banner">
-          <div style={{ fontWeight: 700, marginBottom: 4 }}>นโยบายคุกกี้และความเป็นส่วนตัว (PDPA)</div>
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>{t('นโยบายคุกกี้และความเป็นส่วนตัว (PDPA)', 'Cookie & Privacy Policy (PDPA)')}</div>
           <p style={{ margin: '0 0 10px', color: 'var(--ink-secondary)' }}>
-            เว็บไซต์{schoolInfo.nameTh}ใช้คุกกี้เพื่อจดจำการตั้งค่าการแสดงผลและข้อมูลการจัดการ
+            {t(
+              `เว็บไซต์${schoolInfo.nameTh}ใช้คุกกี้เพื่อจดจำการตั้งค่าการแสดงผลและภาษา`,
+              `${schoolInfo.nameEn} uses cookies to remember your display and language preferences.`
+            )}
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="btn btn-blue" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={() => handleCookie('all')}>ยอมรับทั้งหมด</button>
-            <button type="button" className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={() => handleCookie('essential')}>เฉพาะที่จำเป็น</button>
+            <button type="button" className="btn btn-blue" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={() => handleCookie('all')}>
+              {t('ยอมรับทั้งหมด', 'Accept All')}
+            </button>
+            <button type="button" className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={() => handleCookie('essential')}>
+              {t('เฉพาะที่จำเป็น', 'Essential Only')}
+            </button>
           </div>
         </div>
       )}
 
       <div className="floating-tools">
         {chatOpen && (
-          <div className="chat-panel" role="dialog" aria-label="ผู้ช่วย AI โรงเรียนศรีขวัญเมือง">
+          <div className="chat-panel" role="dialog" aria-label={t('ผู้ช่วย AI โรงเรียนศรีขวัญเมือง', 'Srikhwanmuang School AI Assistant')}>
             <div className="chat-header">
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <Sparkles size={15} color="#f5c443" /> ผู้ช่วย AI โรงเรียน 24 ชม.
+                  <Sparkles size={15} color="#93d0ff" /> {t('ผู้ช่วย AI โรงเรียน 24 ชม.', '24/7 School AI Assistant')}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>{schoolInfo.nameTh} • ค้นหาข้อมูลสดในระบบ</div>
+                <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>
+                  {t(`${schoolInfo.nameTh} • ค้นหาข้อมูลสดในระบบ`, `${schoolInfo.nameEn} • Site Knowledge Only`)}
+                </div>
               </div>
-              <button type="button" className="modal-close-btn" style={{ width: 28, height: 28 }} onClick={() => setChatOpen(false)} aria-label="ปิดแชต">
+              <button type="button" className="modal-close-btn" style={{ width: 28, height: 28 }} onClick={() => setChatOpen(false)} aria-label={t('ปิดแชต', 'Close chat')}>
                 <X size={15} />
               </button>
             </div>
@@ -373,16 +391,16 @@ export function GlobalOverlays({
               </div>
             </div>
             <form style={{ display: 'flex', gap: 6, padding: 10, borderTop: '1px solid var(--border-light)' }} onSubmit={(e) => { e.preventDefault(); sendChat(chatInput); }}>
-              <input type="text" className="form-input" style={{ padding: '7px 10px', fontSize: '0.84rem' }} placeholder="ถามชื่อครู วิชา สมัครเรียน..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} />
-              <button type="submit" className="btn btn-blue" style={{ padding: '7px 12px', minHeight: 36 }} aria-label="ส่ง"><Send size={15} /></button>
+              <input type="text" className="form-input" style={{ padding: '7px 10px', fontSize: '0.84rem' }} placeholder={t('ถามชื่อครู วิชา ข้อมูลโรงเรียน...', 'Ask about teachers, classes, or school info...')} value={chatInput} onChange={(e) => setChatInput(e.target.value)} />
+              <button type="submit" className="btn btn-blue" style={{ padding: '7px 12px', minHeight: 36 }} aria-label={t('ส่ง', 'Send')}><Send size={15} /></button>
             </form>
           </div>
         )}
-        <button type="button" className="fab-btn secondary" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="กลับขึ้นด้านบน">
+        <button type="button" className="fab-btn secondary" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={t('กลับขึ้นด้านบน', 'Back to top')}>
           <ArrowUp size={18} />
         </button>
         <button type="button" className="fab-btn" onClick={() => setChatOpen((v) => !v)}>
-          <MessageCircle size={18} /> ถามได้ที่นี่
+          <MessageCircle size={18} /> {t('ถามได้ที่นี่', 'Ask AI')}
         </button>
       </div>
     </>

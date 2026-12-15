@@ -2,18 +2,17 @@ import { useState, useRef, useEffect } from 'react';
 import {
   ChevronDown,
   Contrast,
-  LogIn,
   Mail,
   Menu,
   Moon,
   Phone,
   Search,
-  Settings,
   Sun,
   X,
 } from 'lucide-react';
 import { useSchoolStore } from '../context/SchoolStoreContext';
 import { RouteLink, useRouter } from '../context/RouterContext';
+import { useLang } from '../context/LangContext';
 import { SchoolCrest } from './SchoolCrest';
 
 const NAV_ITEMS = [
@@ -26,17 +25,20 @@ const NAV_ITEMS = [
     match: ['/about', '/staff', '/achievements'],
     mega: {
       links: [
-        { title: 'ประวัติ วิสัยทัศน์ และอัตลักษณ์', desc: 'ข้อมูลพื้นฐาน วิสัยทัศน์ และอัตลักษณ์โรงเรียน', to: '/about' },
-        { title: 'ทำเนียบผู้บริหารและบุคลากร', desc: 'รายชื่อครูประจำวิชาและฝ่ายงาน', to: '/staff' },
-        { title: 'ทำเนียบเกียรติยศ (Hall of Pride)', desc: 'ผลงานนักเรียน ครู และโรงเรียน', to: '/achievements' },
-        { title: 'สำรวจอาคารสถานที่', desc: 'Campus Explorer และความจุห้อง', to: '/campus' },
+        { th: 'ประวัติ วิสัยทัศน์ และอัตลักษณ์', en: 'History, Vision & Identity', descTh: 'ข้อมูลพื้นฐาน วิสัยทัศน์ และอัตลักษณ์โรงเรียน', descEn: 'School profile, philosophy, and identity', to: '/about' },
+        { th: 'ทำเนียบผู้บริหารและบุคลากร', en: 'Leadership & Faculty', descTh: 'รายชื่อครูประจำวิชาและฝ่ายงาน', descEn: 'Directory of all 20 school personnel', to: '/staff' },
+        { th: 'ทำเนียบเกียรติยศ (Hall of Pride)', en: 'Hall of Pride', descTh: 'ผลงานนักเรียน ครู และโรงเรียน', descEn: 'Student, teacher, and school honors', to: '/achievements' },
+        { th: 'สำรวจอาคารสถานที่', en: 'Campus Explorer', descTh: 'ดูภาพอาคารเรียนและแหล่งเรียนรู้', descEn: 'Explore buildings and learning facilities', to: '/campus' },
       ],
       featured: {
         badge: 'SRIKHWANMUANG',
-        title: 'โรงเรียนศรีขวัญเมือง',
-        desc: 'สังกัด สพป.อุดรธานี เขต 3 จัดการศึกษา อ.2 – ป.6 อย่างมีคุณภาพ',
+        titleTh: 'โรงเรียนศรีขวัญเมือง',
+        titleEn: 'Srikhwanmuang School',
+        descTh: 'สังกัด สพป.อุดรธานี เขต 3 จัดการศึกษา อ.2 – ม.3 อย่างมีคุณภาพ',
+        descEn: 'Udon Thani PESAO 3 • Quality K.2 – M.3 extended-opportunity education',
         to: '/about',
-        cta: 'อ่านประวัติโรงเรียน',
+        ctaTh: 'อ่านประวัติโรงเรียน',
+        ctaEn: 'Read School Profile',
       },
     },
   },
@@ -48,16 +50,19 @@ const NAV_ITEMS = [
     match: ['/news', '/calendar', '/skm-news'],
     mega: {
       links: [
-        { title: 'ข่าวประชาสัมพันธ์และประกาศ', desc: 'อัปเดตข่าวสารล่าสุดพร้อมภาพกิจกรรม', to: '/news' },
-        { title: 'ปฏิทินกิจกรรม (รองรับ .ics)', desc: 'บันทึกกำหนดการลงปฏิทินมือถือ', to: '/calendar' },
-        { title: 'วิดีโอข่าวโรงเรียน (SKM News)', desc: 'สรุปกิจกรรมและผลงานนักเรียน', to: '/skm-news' },
+        { th: 'ข่าวประชาสัมพันธ์และประกาศ', en: 'News & Announcements', descTh: 'อัปเดตข่าวสารล่าสุดพร้อมภาพกิจกรรม', descEn: 'Latest school updates and announcements', to: '/news' },
+        { th: 'ปฏิทินกิจกรรม (รองรับ .ics)', en: 'School Calendar (.ics)', descTh: 'บันทึกกำหนดการลงปฏิทินมือถือ', descEn: 'Download academic events to your calendar', to: '/calendar' },
+        { th: 'วิดีโอข่าวโรงเรียน (SKM News)', en: 'SKM Video News', descTh: 'สรุปกิจกรรมและผลงานนักเรียน', descEn: 'Watch campus highlights and video reports', to: '/skm-news' },
       ],
       featured: {
         badge: 'iCal Ready',
-        title: 'ปฏิทินกิจกรรมโรงเรียน',
-        desc: 'กดเพิ่มกำหนดการสอบ RT / NT / O-NET และวันรับสมัครลงปฏิทินได้ทันที',
+        titleTh: 'ปฏิทินกิจกรรมโรงเรียน',
+        titleEn: 'School Activity Calendar',
+        descTh: 'กดเพิ่มกำหนดการสอบ RT / NT / O-NET และวันรับสมัครลงปฏิทินได้ทันที',
+        descEn: 'Add exam dates and school events to your calendar in one click',
         to: '/calendar',
-        cta: 'เปิดหน้าปฏิทินกิจกรรม',
+        ctaTh: 'เปิดหน้าปฏิทินกิจกรรม',
+        ctaEn: 'Open Calendar',
       },
     },
   },
@@ -76,40 +81,29 @@ const NAV_ITEMS = [
     match: ['/data-center', '/students', '/sar', '/onet', '/open-data'],
     mega: {
       links: [
-        { title: 'ข้อมูลนักเรียน (แยกตามระดับชั้น)', desc: 'รายชื่อนักเรียน อบ.2–ม.3 ทั้งหมด 249 คน', to: '/students' },
-        { title: 'School Big Data Dashboard', desc: 'สถิตินักเรียน อบ.2–ม.3 และงบประมาณ', to: '/data-center' },
-        { title: 'รายงานประเมินตนเอง SAR', desc: 'ผลประเมิน 3 มาตรฐานและตัวชี้วัด', to: '/sar' },
-        { title: 'เปรียบเทียบผลทดสอบ O-NET ป.6', desc: 'เทียบโรงเรียน เขตพื้นที่ และประเทศ', to: '/onet' },
-        { title: 'ข้อมูลเปิด Open Data (CSV / JSON)', desc: 'ดาวน์โหลดชุดข้อมูลสาธารณะ CC BY 4.0', to: '/open-data' },
+        { th: 'ข้อมูลนักเรียน (แยกตามระดับชั้น)', en: 'Student Directory', descTh: 'รายชื่อนักเรียน อบ.2–ม.3 ทั้งหมด 249 คน', descEn: '249 students organized by class and academic year', to: '/students' },
+        { th: 'School Big Data Dashboard', en: 'Big Data Dashboard', descTh: 'สถิตินักเรียน อบ.2–ม.3 และงบประมาณ', descEn: 'Enrollment analytics and budget overview', to: '/data-center' },
+        { th: 'รายงานประเมินตนเอง SAR', en: 'SAR Quality Report', descTh: 'ผลประเมิน 3 มาตรฐานและตัวชี้วัด', descEn: 'Self-Assessment Report across 3 standards', to: '/sar' },
+        { th: 'เปรียบเทียบผลทดสอบ O-NET ป.6', en: 'O-NET Comparison', descTh: 'เทียบโรงเรียน เขตพื้นที่ และประเทศ', descEn: 'School vs District vs National scores', to: '/onet' },
+        { th: 'ข้อมูลเปิด Open Data (CSV / JSON)', en: 'Open Data (CSV / JSON)', descTh: 'ดาวน์โหลดชุดข้อมูลสาธารณะ CC BY 4.0', descEn: 'Download public school datasets (CC BY 4.0)', to: '/open-data' },
       ],
       featured: {
         badge: 'Open Data CC BY 4.0',
-        title: 'School Big Data Center',
-        desc: 'โปร่งใส ตรวจสอบได้ ดาวน์โหลดข้อมูลสถิตินักเรียนและงบประมาณได้ทันที',
+        titleTh: 'School Big Data Center',
+        titleEn: 'School Big Data Center',
+        descTh: 'โปร่งใส ตรวจสอบได้ ดาวน์โหลดข้อมูลสถิตินักเรียนและงบประมาณได้ทันที',
+        descEn: 'Transparent school data available for instant CSV and JSON export',
         to: '/open-data',
-        cta: 'เปิดหน้า Open Data',
+        ctaTh: 'เปิดหน้า Open Data',
+        ctaEn: 'Open Data Catalog',
       },
     },
   },
-  {
-    id: 'campus',
-    th: 'อาคารสถานที่',
-    en: 'Campus',
-    to: '/campus',
-    match: ['/campus'],
-  },
-  {
-    id: 'obec',
-    th: 'ระบบ E-Service สพฐ.',
-    en: 'OBEC E-Service',
-    to: '/obec-eservice',
-    match: ['/obec-eservice'],
-  },
+  { id: 'campus', th: 'อาคารสถานที่', en: 'Campus', to: '/campus', match: ['/campus'] },
+  { id: 'obec', th: 'ระบบ E-Service สพฐ.', en: 'OBEC E-Service', to: '/obec-eservice', match: ['/obec-eservice'] },
 ];
 
 export function Header({
-  lang,
-  setLang,
   darkMode,
   setDarkMode,
   highContrast,
@@ -117,10 +111,9 @@ export function Header({
   fontSize,
   setFontSize,
   onOpenSearch,
-  onOpenPortal,
-  portalUser,
 }) {
   const { schoolInfo } = useSchoolStore();
+  const { lang, setLang, t } = useLang();
   const { path } = useRouter();
   const [openMega, setOpenMega] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -142,13 +135,13 @@ export function Header({
         <div className="container utility-bar-inner">
           <div className="utility-left">
             <span className="utility-item" style={{ fontWeight: 500 }}>
-              {lang === 'th' ? schoolInfo.districtTh : schoolInfo.districtEn}
+              {t(schoolInfo.districtTh, schoolInfo.districtEn)}
             </span>
           </div>
 
           <div className="utility-right">
             <RouteLink to="/obec-eservice" className="utility-item utility-link">
-              E-Service สพฐ.
+              {t('E-Service สพฐ.', 'OBEC E-Service')}
             </RouteLink>
             <a href={`tel:${schoolInfo.phone}`} className="utility-item utility-link">
               <Phone size={13} />
@@ -161,12 +154,12 @@ export function Header({
 
             <span className="utility-divider" aria-hidden="true" />
 
-            <div className="a11y-group" role="group" aria-label="เครื่องมือการเข้าถึง">
+            <div className="a11y-group" role="group" aria-label={t('เครื่องมือการเข้าถึง', 'Accessibility tools')}>
               <button
                 type="button"
                 className={`a11y-btn ${fontSize === 'sm' ? 'is-active' : ''}`}
                 onClick={() => setFontSize('sm')}
-                title="ลดขนาดตัวอักษร"
+                title={t('ลดขนาดตัวอักษร', 'Decrease font size')}
               >
                 A−
               </button>
@@ -174,7 +167,7 @@ export function Header({
                 type="button"
                 className={`a11y-btn ${fontSize === 'md' ? 'is-active' : ''}`}
                 onClick={() => setFontSize('md')}
-                title="ขนาดตัวอักษรปกติ"
+                title={t('ขนาดตัวอักษรปกติ', 'Default font size')}
               >
                 A
               </button>
@@ -182,7 +175,7 @@ export function Header({
                 type="button"
                 className={`a11y-btn ${fontSize === 'lg' ? 'is-active' : ''}`}
                 onClick={() => setFontSize('lg')}
-                title="เพิ่มขนาดตัวอักษร"
+                title={t('เพิ่มขนาดตัวอักษร', 'Increase font size')}
               >
                 A+
               </button>
@@ -190,8 +183,8 @@ export function Header({
                 type="button"
                 className={`a11y-btn ${highContrast ? 'is-active' : ''}`}
                 onClick={() => setHighContrast((v) => !v)}
-                title="โหมดความต่างสีสูง"
-                aria-label="โหมดความต่างสีสูง"
+                title={t('โหมดความต่างสีสูง', 'High contrast mode')}
+                aria-label={t('โหมดความต่างสีสูง', 'High contrast mode')}
               >
                 <Contrast size={13} />
               </button>
@@ -199,8 +192,8 @@ export function Header({
                 type="button"
                 className={`a11y-btn ${darkMode ? 'is-active' : ''}`}
                 onClick={() => setDarkMode((v) => !v)}
-                title={darkMode ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด'}
-                aria-label="สลับโหมดมืด"
+                title={darkMode ? t('สลับเป็นโหมดสว่าง', 'Switch to light mode') : t('สลับเป็นโหมดมืด', 'Switch to dark mode')}
+                aria-label={t('สลับโหมดมืด', 'Toggle dark mode')}
               >
                 {darkMode ? <Sun size={13} /> : <Moon size={13} />}
               </button>
@@ -208,9 +201,9 @@ export function Header({
                 type="button"
                 className="a11y-btn is-active"
                 onClick={() => setLang((l) => (l === 'th' ? 'en' : 'th'))}
-                title="สลับภาษา TH / EN"
+                title={t('Switch to English', 'สลับเป็นภาษาไทย')}
               >
-                {lang === 'th' ? 'TH | EN' : 'EN | TH'}
+                {lang === 'th' ? 'TH → EN' : 'EN → TH'}
               </button>
             </div>
           </div>
@@ -224,11 +217,10 @@ export function Header({
               <SchoolCrest size={46} />
               <div className="brand-titles">
                 <span className="brand-name-th">
-                  {lang === 'th' ? schoolInfo.nameTh : schoolInfo.nameEn}
+                  {t(schoolInfo.nameTh, schoolInfo.nameEn)}
                 </span>
                 <span className="brand-name-en">
-                  {lang === 'th' ? schoolInfo.nameEn : schoolInfo.nameTh} •{' '}
-                  {schoolInfo.shortCode}
+                  {t(schoolInfo.nameEn, schoolInfo.nameTh)} • {t(schoolInfo.shortCode, 'SKM')}
                 </span>
               </div>
             </RouteLink>
@@ -238,11 +230,11 @@ export function Header({
                 type="button"
                 className="search-trigger"
                 onClick={onOpenSearch}
-                aria-label="ค้นหาข้อมูลโรงเรียน"
+                aria-label={t('ค้นหาข้อมูลโรงเรียน', 'Search school information')}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                   <Search size={15} />
-                  <span>{lang === 'th' ? 'ค้นหาข้อมูลโรงเรียน...' : 'Search school...'}</span>
+                  <span>{t('ค้นหาข้อมูลโรงเรียน...', 'Search school...')}</span>
                 </span>
                 <span className="kbd-badge">Ctrl K</span>
               </button>
@@ -250,7 +242,7 @@ export function Header({
               <button
                 type="button"
                 className="mobile-menu-btn"
-                aria-label="เปิดเมนู"
+                aria-label={t('เปิดเมนู', 'Open menu')}
                 onClick={() => setMobileOpen((v) => !v)}
               >
                 {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -261,7 +253,7 @@ export function Header({
 
         <div className="nav-bar-row">
           <div className="container">
-            <nav className="nav-desktop" aria-label="เมนูหลัก">
+            <nav className="nav-desktop" aria-label={t('เมนูหลัก', 'Main navigation')}>
               {NAV_ITEMS.map((item) => {
                 const primary = lang === 'th' ? item.th : item.en;
                 const secondary = lang === 'th' ? item.en : item.th;
@@ -304,13 +296,13 @@ export function Header({
                         <div className="mega-links-grid">
                           {item.mega.links.map((link) => (
                             <RouteLink
-                              key={link.title}
+                              key={link.to + link.th}
                               to={link.to}
                               className="mega-link"
                               onClick={() => setOpenMega(null)}
                             >
-                              <span className="mega-link-title">{link.title}</span>
-                              <span className="mega-link-desc">{link.desc}</span>
+                              <span className="mega-link-title">{t(link.th, link.en)}</span>
+                              <span className="mega-link-desc">{t(link.descTh, link.descEn)}</span>
                             </RouteLink>
                           ))}
                         </div>
@@ -318,10 +310,10 @@ export function Header({
                           <div>
                             <span className="mega-featured-badge">{item.mega.featured.badge}</span>
                             <div style={{ fontWeight: 700, fontSize: '0.96rem', marginBottom: 6 }}>
-                              {item.mega.featured.title}
+                              {t(item.mega.featured.titleTh, item.mega.featured.titleEn)}
                             </div>
                             <p style={{ margin: 0, fontSize: '0.8rem', color: '#cbd5e1' }}>
-                              {item.mega.featured.desc}
+                              {t(item.mega.featured.descTh, item.mega.featured.descEn)}
                             </p>
                           </div>
                           <RouteLink
@@ -330,7 +322,7 @@ export function Header({
                             style={{ marginTop: 14, padding: '8px 12px', fontSize: '0.82rem' }}
                             onClick={() => setOpenMega(null)}
                           >
-                            {item.mega.featured.cta}
+                            {t(item.mega.featured.ctaTh, item.mega.featured.ctaEn)}
                           </RouteLink>
                         </div>
                       </div>
@@ -353,14 +345,6 @@ export function Header({
               {lang === 'th' ? `${item.th} (${item.en})` : `${item.en} (${item.th})`}
             </RouteLink>
           ))}
-          <RouteLink
-            to="/admin"
-            className="btn btn-gold"
-            style={{ marginTop: 6 }}
-            onClick={() => setMobileOpen(false)}
-          >
-            ระบบจัดการ Admin
-          </RouteLink>
         </div>
       </header>
     </>

@@ -32,14 +32,9 @@ const PERSONAS = {
     label: 'ผู้ปกครอง',
     icon: Users,
     headlineTh: 'ดูแลบุตรหลานอย่างใกล้ชิด ตั้งแต่ อ.2 ถึง ม.3',
-    leadTh: 'สมัครเรียนออนไลน์ ติดตามคำร้อง ปพ.1/ปพ.7 ดูปฏิทินสอบ และตรวจสอบผลประเมินคุณภาพ SAR 86.60% ได้ครบในที่เดียว',
-    primaryCta: { label: 'สมัครเรียน อ.2 / ป.1 / ม.1', to: '/services' },
+    leadTh: 'ตรวจสอบรายชื่อนักเรียนแยกตามชั้น ดูทำเนียบครูประจำชั้น ปฏิทินสอบ และรายงานประเมินคุณภาพ SAR 86.60% ได้ครบในที่เดียว',
+    primaryCta: { label: 'ดูข้อมูลนักเรียน อ.2 – ม.3', to: '/students' },
     secondaryCta: { label: 'ดูปฏิทินสอบและกิจกรรม', to: '/calendar' },
-    recommended: [
-      { title: 'สมัครเรียนออนไลน์ 2570', desc: 'ลงทะเบียนล่วงหน้าและรับรหัสติดตามทันที', to: '/services', tab: 'admissions' },
-      { title: 'ขอใบรับรอง ปพ.1 / ปพ.7', desc: 'ยื่นคำร้องออนไลน์ ไม่ต้องรอคิว', to: '/services', tab: 'request' },
-      { title: 'ดูรายชื่อครูประจำชั้น', desc: 'ทำเนียบครูครบทั้ง 20 ท่าน อ.2–ม.3', to: '/staff' },
-    ],
   },
   student: {
     id: 'student',
@@ -49,45 +44,30 @@ const PERSONAS = {
     leadTh: 'รวมบทเรียน DLTV, สสวท. Project 14, เตรียมสอบ RT/NT/O-NET และตรวจสอบเกียรติบัตรดิจิทัลได้ตลอด 24 ชม.',
     primaryCta: { label: 'เข้าสู่คลังสื่อการสอน', to: '/learning-media' },
     secondaryCta: { label: 'ดูวิดีโอ SKM News', to: '/skm-news' },
-    recommended: [
-      { title: 'คลังสื่อการสอน อ.2 – ม.3', desc: 'วิดีโอ ใบงาน และสื่อโต้ตอบครบทุกวิชา', to: '/learning-media' },
-      { title: 'เปรียบเทียบผล O-NET', desc: 'ดูคะแนนเฉลี่ยและแนวทางเตรียมสอบ', to: '/onet' },
-      { title: 'ทำเนียบเกียรติยศนักเรียน', desc: 'ผลงานเหรียญทองศิลปหัตถกรรม', to: '/achievements' },
-    ],
   },
   teacher: {
     id: 'teacher',
     label: 'ครูและบุคลากร',
     icon: BookOpen,
     headlineTh: 'ศูนย์รวมระบบงาน สพฐ. ข้อมูล Big Data และ Admin CMS',
-    leadTh: 'เข้าถึง AMSS++, DMC, DPA, Thai School Lunch, ระบบจองห้องเรียน และหน้าจัดการข่าวสารได้ในคลิกเดียว',
+    leadTh: 'เข้าถึง AMSS++, DMC, DPA, Thai School Lunch, ข้อมูลนักเรียนรายปี และรายงานคุณภาพ SAR ได้ในคลิกเดียว',
     primaryCta: { label: 'เปิดระบบ E-Service สพฐ.', to: '/obec-eservice' },
-    secondaryCta: { label: 'เข้าหน้า Admin CMS', to: '/admin' },
-    recommended: [
-      { title: 'รวมระบบงาน สพป.อุดรธานี เขต 3', desc: 'AMSS++, DMC, School MIS, DPA', to: '/obec-eservice' },
-      { title: 'จองห้องประชุม / อาคารเรียน', desc: 'ตรวจสอบคิวว่างและป้องกันเวลาชนอัตโนมัติ', to: '/services', tab: 'booking' },
-      { title: 'รายงาน SAR และ Open Data', desc: 'ดาวน์โหลดไฟล์ CSV / JSON เพื่อทำรายงาน', to: '/open-data' },
-    ],
+    secondaryCta: { label: 'เปิด School Big Data', to: '/data-center' },
   },
   visitor: {
     id: 'visitor',
     label: 'บุคคลทั่วไป',
     icon: User,
     headlineTh: 'โปร่งใส ทันสมัย ด้วยระบบ School Big Data',
-    leadTh: 'สำรวจประวัติโรงเรียนศรีขวัญเมือง ผลงานระดับเขตพื้นที่ อาคารสถานที่ และชุดข้อมูลเปิด Open Data CC BY 4.0',
+    leadTh: 'สำรวจประวัติโรงเรียนศรีขวัญเมือง อาคารสถานที่ ทำเนียบบุคลากร และชุดข้อมูลเปิด Open Data CC BY 4.0',
     primaryCta: { label: 'เกี่ยวกับโรงเรียน', to: '/about' },
     secondaryCta: { label: 'School Big Data Center', to: '/data-center' },
-    recommended: [
-      { title: 'สำรวจอาคารสถานที่', desc: 'ดูภาพอาคารเรียน ห้องแล็บ และห้องสมุด', to: '/campus' },
-      { title: 'รายงานประเมินตนเอง SAR', desc: 'ผลประเมิน 86.60% ระดับยอดเยี่ยม', to: '/sar' },
-      { title: 'ชุดข้อมูลเปิด CC BY 4.0', desc: 'ดาวน์โหลดข้อมูลสถิติและงบประมาณ', to: '/open-data' },
-    ],
   },
 };
 
 const QUICK_ACCESS = [
   { to: '/calendar', icon: CalendarDays, th: 'ปฏิทินกิจกรรม', en: 'Calendar' },
-  { to: '/services', icon: FileCheck2, th: 'บริการ E-Services', en: 'E-Services' },
+  { to: '/students', icon: GraduationCap, th: 'ข้อมูลนักเรียน', en: 'Students' },
   { to: '/data-center', icon: BarChart3, th: 'School Big Data', en: 'Big Data' },
   { to: '/obec-eservice', icon: Layers, th: 'E-Service สพฐ.', en: 'OBEC Systems' },
   { to: '/staff', icon: Users, th: 'ทำเนียบบุคลากร', en: 'Faculty & Staff' },
@@ -119,13 +99,13 @@ export function HomePage({
 
   const appTiles = [
     { icon: BarChart3, title: 'School Big Data & SAR', desc: 'สถิตินักเรียน O-NET และ Open Data', to: '/data-center' },
-    { icon: Award, title: 'ทำเนียบเกียรติยศ', desc: 'ผลงานนักเรียน ครู และโรงเรียน', to: '/achievements' },
+    { icon: GraduationCap, title: 'ข้อมูลนักเรียน อ.2 – ม.3', desc: 'รายชื่อนักเรียนแยกตามชั้นและปีการศึกษา', to: '/students' },
     { icon: CalendarDays, title: 'ปฏิทินกิจกรรม (.ics)', desc: 'กำหนดการสอบและกิจกรรมสำคัญ', to: '/calendar' },
     { icon: BookOpen, title: 'คลังสื่อการสอนออนไลน์', desc: 'DLTV / สสวท. ระดับ อ.2 – ม.3', to: '/learning-media' },
-    { icon: Layers, title: 'อาคารสถานที่และ สพฐ.', desc: 'Campus Explorer และระบบเขตพื้นที่', to: '/campus' },
-    { icon: FileCheck2, title: 'บริการออนไลน์ E-Services', desc: 'สมัครเรียน ยื่นคำร้อง จองห้อง', to: '/services' },
+    { icon: Building2, title: 'อาคารสถานที่', desc: 'สำรวจอาคารเรียนและแหล่งเรียนรู้', to: '/campus' },
+    { icon: Layers, title: 'ระบบ E-Service สพฐ.', desc: 'AMSS++, DMC, DPA, Thai School Lunch', to: '/obec-eservice' },
+    { icon: Users, title: 'ทำเนียบบุคลากร', desc: 'คณะผู้บริหารและครูประจำชั้น 20 ท่าน', to: '/staff' },
     { icon: ShieldCheck, title: 'ตรวจสอบเกียรติบัตร', desc: 'ตรวจรหัสเกียรติบัตรดิจิทัล', action: onOpenCertModal },
-    { icon: FileSearch, title: 'ติดตามสถานะคำร้อง', desc: 'ตรวจความคืบหน้าคำร้องด้วยรหัส', action: onJumpToTracker },
   ];
 
   return (
@@ -271,34 +251,34 @@ export function HomePage({
               <button
                 type="button"
                 className="conversion-action-card"
-                onClick={() => onJumpToServiceTab('admissions')}
+                onClick={() => navigate('/students')}
               >
-                <ClipboardCheck size={20} color="var(--blue-600)" />
-                <strong style={{ fontSize: '0.92rem' }}>สมัครเรียน 2570</strong>
+                <GraduationCap size={20} color="var(--blue-600)" />
+                <strong style={{ fontSize: '0.92rem' }}>ตรวจสอบข้อมูลนักเรียน</strong>
                 <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                  ระดับชั้น อ.2 – ม.3 รับรหัสยืนยันทันที
+                  แยกตามระดับชั้น อ.2 – ม.3 และปีการศึกษา
                 </span>
               </button>
               <button
                 type="button"
                 className="conversion-action-card"
-                onClick={() => onJumpToServiceTab('request')}
+                onClick={() => navigate('/obec-eservice')}
               >
-                <FileCheck2 size={20} color="#15803d" />
-                <strong style={{ fontSize: '0.92rem' }}>ขอเอกสาร ปพ.1/ปพ.7</strong>
+                <Layers size={20} color="#15803d" />
+                <strong style={{ fontSize: '0.92rem' }}>ระบบ E-Service สพฐ.</strong>
                 <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                  ยื่นคำร้องออนไลน์ ติดตามสถานะได้
+                  AMSS++, DMC, DPA, Thai School Lunch
                 </span>
               </button>
               <button
                 type="button"
                 className="conversion-action-card"
-                onClick={() => onJumpToServiceTab('booking')}
+                onClick={() => navigate('/campus')}
               >
-                <Building2 size={20} color="#b45309" />
-                <strong style={{ fontSize: '0.92rem' }}>นัดเยี่ยมชม / จองห้อง</strong>
+                <Building2 size={20} color="#c22737" />
+                <strong style={{ fontSize: '0.92rem' }}>สำรวจอาคารสถานที่</strong>
                 <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                  เช็กคิวว่างและจองล่วงหน้าอัตโนมัติ
+                  อาคารเรียน ห้องปฏิบัติการ และห้องสมุด
                 </span>
               </button>
             </div>

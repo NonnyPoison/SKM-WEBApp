@@ -29,12 +29,12 @@ export function Footer() {
               พร้อมก้าวสู่อนาคตไปกับ {schoolInfo.nameTh}
             </h2>
             <p style={{ margin: 0, color: '#dbeafe', fontSize: '0.94rem' }}>
-              {schoolInfo.districtTh} • สมัครเรียน ยื่นคำร้อง หรือเยี่ยมชมโรงเรียนได้ทุกวันทำการ
+              {schoolInfo.districtTh} • ติดตามข่าวสาร ข้อมูลนักเรียน และระบบสารสนเทศโรงเรียนได้ตลอด 24 ชม.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <RouteLink to="/services" className="btn btn-gold">
-              บริการออนไลน์ / สมัครเรียน
+            <RouteLink to="/obec-eservice" className="btn btn-gold">
+              ระบบ E-Service สพฐ.
             </RouteLink>
             <RouteLink to="/data-center" className="btn btn-frosted">
               School Big Data Center
@@ -77,8 +77,8 @@ export function Footer() {
                 <li><RouteLink to="/news">ข่าวประชาสัมพันธ์และปฏิทิน</RouteLink></li>
                 <li><RouteLink to="/learning-media">คลังสื่อการสอนออนไลน์</RouteLink></li>
                 <li><RouteLink to="/data-center">School Big Data & SAR</RouteLink></li>
-                <li><RouteLink to="/campus">อาคารสถานที่และ สพฐ.</RouteLink></li>
-                <li><RouteLink to="/services">บริการออนไลน์ E-Services</RouteLink></li>
+                <li><RouteLink to="/campus">อาคารสถานที่</RouteLink></li>
+                <li><RouteLink to="/obec-eservice">ระบบ E-Service สพฐ.</RouteLink></li>
                 <li><RouteLink to="/admin" style={{ color: '#f5c443' }}>ระบบจัดการผู้ดูแล (Admin)</RouteLink></li>
               </ul>
             </div>

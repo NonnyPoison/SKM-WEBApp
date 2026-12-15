@@ -93,25 +93,18 @@ const NAV_ITEMS = [
   },
   {
     id: 'campus',
-    th: 'อาคารและ สพฐ.',
+    th: 'อาคารสถานที่',
     en: 'Campus',
     to: '/campus',
-    match: ['/campus', '/obec-eservice'],
-    mega: {
-      links: [
-        { title: 'สำรวจอาคารสถานที่ (Campus Explorer)', desc: 'ดูภาพอาคารเรียน ห้องแล็บ และจองห้อง', to: '/campus' },
-        { title: 'ระบบ E-Service สพฐ. / สพป.อด.3', desc: 'AMSS++, DMC, Thai School Lunch, DPA', to: '/obec-eservice' },
-      ],
-      featured: {
-        badge: 'OBEC & Campus',
-        title: 'จองใช้ห้องและอาคารเรียน',
-        desc: 'ตรวจสอบความจุห้องและส่งคำขอจองออนไลน์พร้อมตรวจเวลาชนอัตโนมัติ',
-        to: '/campus',
-        cta: 'เปิด Campus Explorer',
-      },
-    },
+    match: ['/campus'],
   },
-  { id: 'services', th: 'บริการออนไลน์', en: 'E-Services', to: '/services', match: ['/services'] },
+  {
+    id: 'obec',
+    th: 'ระบบ E-Service สพฐ.',
+    en: 'OBEC E-Service',
+    to: '/obec-eservice',
+    match: ['/obec-eservice'],
+  },
 ];
 
 export function Header({
@@ -154,8 +147,8 @@ export function Header({
           </div>
 
           <div className="utility-right">
-            <RouteLink to="/services" className="utility-item utility-link">
-              E-Services
+            <RouteLink to="/obec-eservice" className="utility-item utility-link">
+              E-Service สพฐ.
             </RouteLink>
             <a href={`tel:${schoolInfo.phone}`} className="utility-item utility-link">
               <Phone size={13} />

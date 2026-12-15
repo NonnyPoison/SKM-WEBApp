@@ -876,7 +876,7 @@ export function OpenDataPage() {
 }
 
 /* ==================== 12. CAMPUS EXPLORER PAGE (/campus) ==================== */
-export function CampusPage({ onBookFacility }) {
+export function CampusPage() {
   const [selectedBuilding, setSelectedBuilding] = useState(CAMPUS_BUILDINGS[0]);
 
   return (
@@ -884,22 +884,17 @@ export function CampusPage({ onBookFacility }) {
       <PageBanner
         kicker="CAMPUS EXPLORER"
         title="สำรวจอาคารสถานที่และแหล่งเรียนรู้"
-        subtitle="ดูรายละเอียดอาคารเรียน ห้องปฏิบัติการ พร้อมจองใช้สถานที่ออนไลน์ได้ทันที"
+        subtitle="ดูรายละเอียดอาคารเรียน ห้องปฏิบัติการ และพื้นที่การเรียนรู้ของโรงเรียนศรีขวัญเมือง"
       />
       <section className="section">
         <div className="container">
           <div className="campus-explorer-grid">
             <div className="card" style={{ padding: 20 }}>
               <img src={assetUrl(selectedBuilding.image)} alt={selectedBuilding.name} className="campus-viewer-img" />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginTop: 16, flexWrap: 'wrap' }}>
-                <div>
-                  <span className="tag-badge">{selectedBuilding.type}</span>
-                  <h2 style={{ margin: '8px 0 4px', fontFamily: 'var(--font-serif)', fontSize: '1.3rem' }}>{selectedBuilding.name}</h2>
-                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>{selectedBuilding.desc}</p>
-                </div>
-                <button type="button" className="btn btn-blue" onClick={() => onBookFacility(selectedBuilding.name)}>
-                  <Building2 size={16} /> จองใช้สถานที่นี้
-                </button>
+              <div style={{ marginTop: 16 }}>
+                <span className="tag-badge">{selectedBuilding.type}</span>
+                <h2 style={{ margin: '8px 0 4px', fontFamily: 'var(--font-serif)', fontSize: '1.3rem' }}>{selectedBuilding.name}</h2>
+                <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>{selectedBuilding.desc}</p>
               </div>
               <div style={{ display: 'flex', gap: 18, marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-light)', fontSize: '0.82rem', color: 'var(--ink-muted)', flexWrap: 'wrap' }}>
                 <span>สร้างเมื่อ: <strong>{selectedBuilding.yearBuilt}</strong></span>
@@ -981,22 +976,12 @@ const REQUEST_TYPES = [
   'คำขอใช้สิทธิ์ข้อมูลส่วนบุคคล (PDPA)',
 ];
 
-export function ServicesPage({ activeTab, setActiveTab, preselectedFacility }) {
+export function ServicesPage({ activeTab, setActiveTab }) {
   const { petitions, addPetition } = useSchoolStore();
   const [adm, setAdm] = useState({ studentName: '', level: 'อนุบาล 2', parentName: '', phone: '' });
   const [admResult, setAdmResult] = useState(null);
   const [req, setReq] = useState({ type: REQUEST_TYPES[0], requester: '', phone: '', detail: '' });
   const [reqResult, setReqResult] = useState(null);
-  const [bookings, setBookings] = useState([
-    { facility: 'อาคารอเนกประสงค์และโรงอาหาร', date: '2027-01-22', slot: '09:00–12:00', by: 'งานวิชาการ (Open House)' },
-  ]);
-  const [book, setBook] = useState({
-    facility: preselectedFacility || CAMPUS_BUILDINGS[0].name,
-    date: '2027-01-22',
-    slot: '13:00–16:00',
-    by: '',
-  });
-  const [bookMsg, setBookMsg] = useState(null);
   const [trackCode, setTrackCode] = useState(petitions[0]?.id || 'REQ-2569-1024');
 
   function submitAdmissions(e) {
@@ -1019,46 +1004,32 @@ export function ServicesPage({ activeTab, setActiveTab, preselectedFacility }) {
     setTrackCode(code);
   }
 
-  function submitBooking(e) {
-    e.preventDefault();
-    if (!book.by.trim()) return;
-    const conflict = bookings.find((b) => b.facility === book.facility && b.date === book.date && b.slot === book.slot);
-    if (conflict) {
-      setBookMsg({ error: true, text: `ช่วงเวลานี้ถูกจองแล้วโดย "${conflict.by}" กรุณาเลือกวันหรือช่วงเวลาอื่น` });
-      return;
-    }
-    setBookings((prev) => [...prev, { ...book }]);
-    setBookMsg({ error: false, text: `จอง ${book.facility} วันที่ ${book.date} เวลา ${book.slot} สำเร็จ` });
-  }
-
   const foundPetition = petitions.find((p) => p.id.toLowerCase() === trackCode.trim().toLowerCase());
+  const safeTab = activeTab === 'booking' ? 'admissions' : activeTab;
 
   return (
     <div>
       <PageBanner
         kicker="ONE-STOP E-SERVICES"
-        title="บริการออนไลน์ครบวงจร (สมัครเรียน / คำร้อง / จองห้อง / ติดตาม)"
+        title="บริการออนไลน์ (สมัครเรียน / คำร้อง / ติดตาม)"
         subtitle="ยื่นเรื่องออนไลน์และรับรหัสติดตามสถานะได้ทันที ตลอด 24 ชั่วโมง"
       />
       <section className="section">
         <div className="container">
           <div className="card eservices-hub">
             <div className="pill-row" style={{ marginBottom: 24 }}>
-              <button type="button" className={`pill-btn ${activeTab === 'admissions' ? 'is-active' : ''}`} onClick={() => setActiveTab('admissions')}>
+              <button type="button" className={`pill-btn ${safeTab === 'admissions' ? 'is-active' : ''}`} onClick={() => setActiveTab('admissions')}>
                 <ClipboardCheck size={14} style={{ marginRight: 6 }} /> สมัครเรียน อ.2 / ป.1
               </button>
-              <button type="button" className={`pill-btn ${activeTab === 'request' ? 'is-active' : ''}`} onClick={() => setActiveTab('request')}>
+              <button type="button" className={`pill-btn ${safeTab === 'request' ? 'is-active' : ''}`} onClick={() => setActiveTab('request')}>
                 <FileText size={14} style={{ marginRight: 6 }} /> ยื่นคำร้อง E-Service
               </button>
-              <button type="button" className={`pill-btn ${activeTab === 'booking' ? 'is-active' : ''}`} onClick={() => setActiveTab('booking')}>
-                <Building2 size={14} style={{ marginRight: 6 }} /> จองห้อง / สถานที่
-              </button>
-              <button type="button" className={`pill-btn ${activeTab === 'track' ? 'is-active' : ''}`} onClick={() => setActiveTab('track')}>
+              <button type="button" className={`pill-btn ${safeTab === 'track' ? 'is-active' : ''}`} onClick={() => setActiveTab('track')}>
                 <FileSearch size={14} style={{ marginRight: 6 }} /> ติดตามคำร้อง ({petitions.length})
               </button>
             </div>
 
-            {activeTab === 'admissions' && (
+            {safeTab === 'admissions' && (
               <form onSubmit={submitAdmissions}>
                 <div className="form-grid">
                   <div className="form-field">
@@ -1090,7 +1061,7 @@ export function ServicesPage({ activeTab, setActiveTab, preselectedFacility }) {
               </form>
             )}
 
-            {activeTab === 'request' && (
+            {safeTab === 'request' && (
               <form onSubmit={submitRequest}>
                 <div className="form-grid">
                   <div className="form-field full">
@@ -1119,44 +1090,7 @@ export function ServicesPage({ activeTab, setActiveTab, preselectedFacility }) {
               </form>
             )}
 
-            {activeTab === 'booking' && (
-              <form onSubmit={submitBooking}>
-                <div className="form-grid">
-                  <div className="form-field full">
-                    <label className="form-label">เลือกสถานที่</label>
-                    <select className="form-select" value={book.facility} onChange={(e) => setBook({ ...book, facility: e.target.value })}>
-                      {CAMPUS_BUILDINGS.map((b) => <option key={b.id} value={b.name}>{b.name} ({b.capacity})</option>)}
-                    </select>
-                  </div>
-                  <div className="form-field">
-                    <label className="form-label">วันที่ใช้งาน</label>
-                    <input type="date" className="form-input" value={book.date} onChange={(e) => setBook({ ...book, date: e.target.value })} />
-                  </div>
-                  <div className="form-field">
-                    <label className="form-label">ช่วงเวลา</label>
-                    <select className="form-select" value={book.slot} onChange={(e) => setBook({ ...book, slot: e.target.value })}>
-                      <option value="09:00–12:00">รอบเช้า 09:00–12:00 น.</option>
-                      <option value="13:00–16:00">รอบบ่าย 13:00–16:00 น.</option>
-                    </select>
-                  </div>
-                  <div className="form-field full">
-                    <label className="form-label">ผู้ขอใช้สถานที่ *</label>
-                    <input className="form-input" required value={book.by} onChange={(e) => setBook({ ...book, by: e.target.value })} />
-                  </div>
-                </div>
-                <div style={{ marginTop: 16 }}>
-                  <button type="submit" className="btn btn-blue">ตรวจสอบคิวและยืนยันการจอง</button>
-                </div>
-                {bookMsg && (
-                  <div style={{ marginTop: 14, padding: '12px 16px', borderRadius: 8, background: bookMsg.error ? '#fef2f2' : 'var(--emerald-soft)', color: bookMsg.error ? '#991b1b' : 'inherit', display: 'flex', alignItems: 'center', gap: 8 }}>
-                    {bookMsg.error ? <AlertTriangle size={18} /> : <CheckCircle2 size={18} />}
-                    <span>{bookMsg.text}</span>
-                  </div>
-                )}
-              </form>
-            )}
-
-            {activeTab === 'track' && (
+            {safeTab === 'track' && (
               <div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
                   <input className="form-input" style={{ maxWidth: 320 }} value={trackCode} onChange={(e) => setTrackCode(e.target.value)} />

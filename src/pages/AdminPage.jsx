@@ -82,7 +82,7 @@ export function AdminPage() {
       return false;
     }
   });
-  const [loginForm, setLoginForm] = useState({ user: 'admin', pass: 'admin1234' });
+  const [loginForm, setLoginForm] = useState({ user: '', pass: '' });
   const [loginErr, setLoginErr] = useState('');
   const [tab, setTab] = useState('school');
   const [toast, setToast] = useState('');
@@ -178,7 +178,7 @@ export function AdminPage() {
 
   function handleLogin(e) {
     e.preventDefault();
-    if (loginForm.user === 'admin' && loginForm.pass === 'admin1234') {
+    if (loginForm.user.trim() === 'NonnyPoison' && loginForm.pass === 'DWDark1145') {
       try {
         sessionStorage.setItem('skm_admin_auth', '1');
       } catch {
@@ -187,7 +187,7 @@ export function AdminPage() {
       setIsAuthed(true);
       setLoginErr('');
     } else {
-      setLoginErr('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ค่าเริ่มต้น: admin / admin1234)');
+      setLoginErr('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
     }
   }
 
@@ -247,9 +247,6 @@ export function AdminPage() {
               <button type="submit" className="btn btn-blue" style={{ width: '100%' }}>
                 เข้าสู่ระบบผู้ดูแล
               </button>
-              <div style={{ marginTop: 12, fontSize: '0.8rem', color: 'var(--ink-muted)', textAlign: 'center' }}>
-                บัญชีสาธิต: <code>admin</code> / รหัสผ่าน: <code>admin1234</code>
-              </div>
             </form>
           </div>
         </div>
@@ -402,9 +399,6 @@ export function AdminPage() {
             </button>
             <button type="button" className={`pill-btn ${tab === 'media' ? 'is-active' : ''}`} onClick={() => setTab('media')}>
               <BookOpen size={14} style={{ marginRight: 6 }} /> คลังสื่อ ({learningMedia.length})
-            </button>
-            <button type="button" className={`pill-btn ${tab === 'petitions' ? 'is-active' : ''}`} onClick={() => setTab('petitions')}>
-              <ClipboardList size={14} style={{ marginRight: 6 }} /> คำร้อง E-Service ({petitions.length})
             </button>
           </div>
 

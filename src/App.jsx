@@ -106,7 +106,7 @@ function AppShell() {
       case '/open-data':
         return <OpenDataPage />;
       case '/campus':
-        return <CampusPage onBookFacility={handleBookFacility} />;
+        return <CampusPage />;
       case '/obec-eservice':
         return <ObecEServicePage />;
       case '/services':
@@ -114,7 +114,6 @@ function AppShell() {
           <ServicesPage
             activeTab={eserviceTab}
             setActiveTab={setEserviceTab}
-            preselectedFacility={preselectedFacility}
           />
         );
       case '/admin':

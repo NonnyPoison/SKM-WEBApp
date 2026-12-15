@@ -1,0 +1,279 @@
+import { useMemo, useState } from 'react';
+import { ArrowLeft, Calendar, GraduationCap, Search, Users } from 'lucide-react';
+import { RouteLink } from '../context/RouterContext';
+import { useSchoolStore } from '../context/SchoolStoreContext';
+import { STUDENT_CLASSES } from '../data/studentsData';
+
+const LEVEL_GROUPS = ['ทุกระดับ', 'อนุบาล', 'ประถมศึกษา', 'มัธยมศึกษาตอนต้น'];
+
+export function StudentsPage() {
+  const { schoolInfo, studentsByYear, activeStudentYear } = useSchoolStore();
+  const years = useMemo(
+    () => Object.keys(studentsByYear || { '2569': [] }).sort((a, b) => Number(b) - Number(a)),
+    [studentsByYear]
+  );
+
+  const [selectedYear, setSelectedYear] = useState(activeStudentYear || '2569');
+  const [selectedGroup, setSelectedGroup] = useState('ทุกระดับ');
+  const [selectedClass, setSelectedClass] = useState('อบ.2');
+  const [query, setQuery] = useState('');
+
+  const yearStudents = useMemo(
+    () => studentsByYear[selectedYear] || [],
+    [studentsByYear, selectedYear]
+  );
+
+  const classCounts = useMemo(() => {
+    const map = {};
+    yearStudents.forEach((s) => {
+      map[s.grade] = (map[s.grade] || 0) + 1;
+    });
+    return map;
+  }, [yearStudents]);
+
+  const visibleClasses = useMemo(() => {
+    if (selectedGroup === 'ทุกระดับ') return STUDENT_CLASSES;
+    return STUDENT_CLASSES.filter((c) => c.group === selectedGroup);
+  }, [selectedGroup]);
+
+  const filteredStudents = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return yearStudents.filter((s) => {
+      const matchClass = selectedClass === 'ทั้งหมด' || s.grade === selectedClass;
+      const matchGroup =
+        selectedGroup === 'ทุกระดับ' ||
+        STUDENT_CLASSES.find((c) => c.id === s.grade)?.group === selectedGroup;
+      const matchQuery =
+        !q ||
+        s.studentId.toLowerCase().includes(q) ||
+        s.fullName.toLowerCase().includes(q) ||
+        s.grade.toLowerCase().includes(q);
+      return matchClass && matchGroup && matchQuery;
+    });
+  }, [yearStudents, selectedClass, selectedGroup, query]);
+
+  const currentClassMeta = STUDENT_CLASSES.find((c) => c.id === selectedClass);
+
+  return (
+    <div className="page-fade">
+      <section className="section section-dark" style={{ padding: '42px 0' }}>
+        <div className="container">
+          <RouteLink
+            to="/"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: '0.84rem',
+              color: '#93d0ff',
+              marginBottom: 12,
+            }}
+          >
+            <ArrowLeft size={15} />
+            กลับหน้าหลัก (Index)
+          </RouteLink>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
+            <div>
+              <span className="section-kicker">
+                STUDENT DIRECTORY • ปีการศึกษา {selectedYear}
+                {selectedYear === activeStudentYear ? ' (ปีการศึกษาปัจจุบัน)' : ''}
+              </span>
+              <h1 className="section-title" style={{ fontSize: 'clamp(1.7rem, 3vw, 2.3rem)' }}>
+                ข้อมูลนักเรียน {schoolInfo.nameTh} ({yearStudents.length} คน)
+              </h1>
+              <p className="section-subtitle">
+                แสดงเฉพาะเลขประจำตัวนักเรียน ชื่อ-นามสกุล และระดับชั้น ตามหลักคุ้มครองข้อมูลส่วนบุคคล (PDPA)
+              </p>
+            </div>
+
+            {/* Academic Year Switcher */}
+            <div className="pill-row" role="tablist" aria-label="เลือกปีการศึกษา">
+              {years.map((yr) => (
+                <button
+                  key={yr}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedYear === yr}
+                  className={`pill-btn ${selectedYear === yr ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setSelectedYear(yr);
+                    setSelectedClass('ทั้งหมด');
+                  }}
+                >
+                  <Calendar size={13} style={{ marginRight: 5 }} />
+                  ปีการศึกษา {yr}
+                  {yr === activeStudentYear ? ' (ปัจจุบัน)' : ''}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div
+            className="card"
+            style={{
+              padding: 20,
+              marginBottom: 20,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+              <div className="pill-row" role="tablist" aria-label="กรองตามช่วงชั้น">
+                {LEVEL_GROUPS.map((grp) => (
+                  <button
+                    key={grp}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedGroup === grp}
+                    className={`pill-btn ${selectedGroup === grp ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setSelectedGroup(grp);
+                      if (grp === 'ทุกระดับ') {
+                        setSelectedClass('ทั้งหมด');
+                      } else {
+                        const first = STUDENT_CLASSES.find((c) => c.group === grp);
+                        setSelectedClass(first ? first.id : 'ทั้งหมด');
+                      }
+                    }}
+                  >
+                    {grp}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ position: 'relative', minWidth: 260, flex: '0 1 320px' }}>
+                <Search
+                  size={16}
+                  style={{
+                    position: 'absolute',
+                    left: 12,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'var(--ink-muted)',
+                  }}
+                />
+                <input
+                  type="text"
+                  className="form-input"
+                  style={{ paddingLeft: 36 }}
+                  placeholder="ค้นหาเลขประจำตัว หรือ ชื่อ-นามสกุล..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="pill-row" role="tablist" aria-label="เลือกห้องเรียน">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedClass === 'ทั้งหมด'}
+                className={`pill-btn ${selectedClass === 'ทั้งหมด' ? 'is-active' : ''}`}
+                onClick={() => setSelectedClass('ทั้งหมด')}
+              >
+                ทุกห้อง ({selectedGroup === 'ทุกระดับ'
+                  ? yearStudents.length
+                  : visibleClasses.reduce((sum, c) => sum + (classCounts[c.id] || 0), 0)})
+              </button>
+              {visibleClasses.map((cls) => (
+                <button
+                  key={cls.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedClass === cls.id}
+                  className={`pill-btn ${selectedClass === cls.id ? 'is-active' : ''}`}
+                  onClick={() => setSelectedClass(cls.id)}
+                >
+                  {cls.id} ({classCounts[cls.id] || 0})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 12,
+              marginBottom: 14,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div className="quick-pill-icon">
+                <GraduationCap size={20} />
+              </div>
+              <div>
+                <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.2rem' }}>
+                  {selectedClass === 'ทั้งหมด'
+                    ? `รายชื่อนักเรียนปีการศึกษา ${selectedYear} (${selectedGroup})`
+                    : `รายชื่อนักเรียนชั้น ${selectedClass} — ปีการศึกษา ${selectedYear}`}
+                </h2>
+                {currentClassMeta && (
+                  <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                    ครูประจำชั้น / ครูที่ปรึกษา: <strong>{currentClassMeta.teacher}</strong>
+                  </div>
+                )}
+              </div>
+            </div>
+            <span className="tag-badge" style={{ padding: '6px 12px', fontSize: '0.84rem' }}>
+              <Users size={14} style={{ marginRight: 6 }} />
+              แสดง {filteredStudents.length} คน
+            </span>
+          </div>
+
+          <div className="card" style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.94rem' }}>
+              <thead>
+                <tr
+                  style={{
+                    background: 'var(--bg-subtle)',
+                    borderBottom: '1px solid var(--border-light)',
+                    textAlign: 'left',
+                  }}
+                >
+                  <th style={{ padding: '14px 20px', width: 180, fontWeight: 700 }}>
+                    เลขประจำตัวนักเรียน
+                  </th>
+                  <th style={{ padding: '14px 20px', fontWeight: 700 }}>ชื่อ-นามสกุล</th>
+                  <th style={{ padding: '14px 20px', width: 120, fontWeight: 700 }}>ชั้น</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredStudents.map((s) => (
+                  <tr key={s.key} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                    <td
+                      className="tabular-nums"
+                      style={{ padding: '12px 20px', fontWeight: 600, color: 'var(--blue-600)' }}
+                    >
+                      {s.studentId}
+                    </td>
+                    <td style={{ padding: '12px 20px' }}>{s.fullName}</td>
+                    <td style={{ padding: '12px 20px' }}>
+                      <span className="tag-badge">{s.grade}</span>
+                    </td>
+                  </tr>
+                ))}
+                {filteredStudents.length === 0 && (
+                  <tr>
+                    <td colSpan={3} style={{ padding: 28, textAlign: 'center', color: 'var(--ink-muted)' }}>
+                      {yearStudents.length === 0
+                        ? `ยังไม่มีรายชื่อนักเรียนในปีการศึกษา ${selectedYear} (สามารถเพิ่มข้อมูลได้ในหน้า Admin)`
+                        : `ไม่พบข้อมูลนักเรียนที่ตรงกับคำค้นหา “${query}”`}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

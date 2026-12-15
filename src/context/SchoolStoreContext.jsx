@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_CALENDAR_EVENTS,
   DEFAULT_LEARNING_MEDIA,
@@ -9,6 +9,11 @@ import {
   VIDEO_NEWS,
 } from '../data/schoolData';
 import { STUDENTS_LIST } from '../data/studentsData';
+import {
+  fetchLatestSchoolDb,
+  loadGithubConfig,
+  persistDatabaseToRemote,
+} from '../utils/githubDbSync';
 
 const STORAGE_KEY = 'skm_school_cms_v2';
 
@@ -60,21 +65,16 @@ function loadInitialState() {
 
 export function SchoolStoreProvider({ children }) {
   const [store, setStore] = useState(loadInitialState);
+  const [dbSyncStatus, setDbSyncStatus] = useState({ state: 'idle', message: '' });
+  const hasHydratedRef = useRef(false);
+  const isDirtyRef = useRef(false);
 
-  // Hydrate from public/data/school-db.json when no local Admin edits exist yet
+  // Hydrate from freshest school-db.json (raw.githubusercontent.com or ./data/school-db.json)
   useEffect(() => {
-    let hasLocal = false;
-    try {
-      hasLocal = Boolean(localStorage.getItem(STORAGE_KEY));
-    } catch {
-      hasLocal = false;
-    }
-    if (hasLocal) return;
-
-    fetch(`${import.meta.env.BASE_URL}data/school-db.json`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((db) => {
-        if (!db || !db.schoolInfo) return;
+    let cancelled = false;
+    fetchLatestSchoolDb().then((db) => {
+      if (cancelled) return;
+      if (db && db.schoolInfo) {
         setStore((prev) => ({
           ...prev,
           schoolInfo: { ...prev.schoolInfo, ...db.schoolInfo },
@@ -87,11 +87,31 @@ export function SchoolStoreProvider({ children }) {
           studentsByYear: db.studentsByYear || prev.studentsByYear,
           activeStudentYear: db.activeStudentYear || prev.activeStudentYear,
         }));
-      })
-      .catch(() => {
-        // offline or missing file: keep bundled defaults
-      });
+      }
+      hasHydratedRef.current = true;
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const saveDatabaseNow = async (commitMsg = 'chore(admin): update school-db.json') => {
+    setDbSyncStatus({ state: 'saving', message: 'กำลังบันทึกลงฐานข้อมูล...' });
+    try {
+      const res = await persistDatabaseToRemote(store, commitMsg);
+      if (res.ok) {
+        isDirtyRef.current = false;
+        setDbSyncStatus({ state: 'saved', message: res.message });
+      } else {
+        setDbSyncStatus({ state: 'needsToken', message: res.message });
+      }
+      return res;
+    } catch (err) {
+      const msg = err?.message || 'เกิดข้อผิดพลาดในการบันทึกฐานข้อมูล';
+      setDbSyncStatus({ state: 'error', message: msg });
+      return { ok: false, message: msg };
+    }
+  };
 
   useEffect(() => {
     try {
@@ -99,6 +119,19 @@ export function SchoolStoreProvider({ children }) {
     } catch {
       // ignore quota errors
     }
+
+    if (!hasHydratedRef.current) return;
+    isDirtyRef.current = true;
+
+    const cfg = loadGithubConfig();
+    const canAutoSync = import.meta.env.DEV || (cfg.autoSync && Boolean(cfg.token?.trim()));
+    if (!canAutoSync) return;
+
+    const timer = setTimeout(() => {
+      saveDatabaseNow('chore(admin): auto-save school-db.json');
+    }, 900);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
 
   const updateSchoolInfo = (patch) => {
@@ -377,6 +410,8 @@ export function SchoolStoreProvider({ children }) {
         addStudent,
         updateStudent,
         deleteStudent,
+        dbSyncStatus,
+        saveDatabaseNow,
         exportDatabaseJson,
         importDatabaseJson,
         resetAllData,

@@ -5,10 +5,13 @@ import {
   CalendarDays,
   CheckCircle2,
   ClipboardList,
+  CloudUpload,
+  Database,
   Download,
   Edit3,
   GraduationCap,
   ImagePlus,
+  KeyRound,
   Lock,
   LogOut,
   Newspaper,
@@ -22,12 +25,14 @@ import {
   Upload,
   Users,
   Video,
+  X,
 } from 'lucide-react';
 import { useSchoolStore } from '../context/SchoolStoreContext';
 import { RouteLink } from '../context/RouterContext';
 import { readAndResizeImage } from '../utils/imageUpload';
 import { parseVideoEmbed } from '../utils/videoEmbed';
 import { STUDENT_CLASSES } from '../data/studentsData';
+import { loadGithubConfig, saveGithubConfig } from '../utils/githubDbSync';
 
 export function AdminPage() {
   const {
@@ -60,10 +65,15 @@ export function AdminPage() {
     addStudent,
     updateStudent,
     deleteStudent,
+    dbSyncStatus,
+    saveDatabaseNow,
     exportDatabaseJson,
     importDatabaseJson,
     resetAllData,
   } = useSchoolStore();
+
+  const [ghModalOpen, setGhModalOpen] = useState(false);
+  const [ghConfig, setGhConfig] = useState(() => loadGithubConfig());
 
   const [isAuthed, setIsAuthed] = useState(() => {
     try {
@@ -265,13 +275,36 @@ export function AdminPage() {
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button
               type="button"
+              className="btn btn-gold"
+              disabled={dbSyncStatus.state === 'saving'}
+              onClick={async () => {
+                const res = await saveDatabaseNow('chore(admin): save changes to school-db.json');
+                if (res.needsToken) {
+                  setGhModalOpen(true);
+                }
+                notify(res.message);
+              }}
+            >
+              <CloudUpload size={15} />
+              {dbSyncStatus.state === 'saving' ? 'กำลังบันทึก...' : 'บันทึกลงฐานข้อมูล GitHub'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-frosted"
+              onClick={() => setGhModalOpen(true)}
+            >
+              <KeyRound size={15} />
+              {ghConfig.token ? 'เชื่อมต่อ GitHub แล้ว' : 'ตั้งค่าฐานข้อมูล GitHub'}
+            </button>
+            <button
+              type="button"
               className="btn btn-frosted"
               onClick={() => {
                 exportDatabaseJson();
-                notify('ส่งออกไฟล์ฐานข้อมูล school-db.json เรียบร้อย (นำไปวางทับใน public/data/school-db.json บน GitHub ได้เลย)');
+                notify('ส่งออกไฟล์ฐานข้อมูล school-db.json เรียบร้อย');
               }}
             >
-              <Download size={15} /> ส่งออก school-db.json
+              <Download size={15} /> ส่งออก JSON
             </button>
             <label className="btn btn-frosted" style={{ cursor: 'pointer' }}>
               <Upload size={15} /> นำเข้า JSON
@@ -304,10 +337,10 @@ export function AdminPage() {
                 notify('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว');
               }}
             >
-              <RotateCcw size={15} /> รีเซ็ตค่าเริ่มต้น
+              <RotateCcw size={15} /> รีเซ็ต
             </button>
-            <button type="button" className="btn btn-gold" onClick={handleLogout}>
-              <LogOut size={15} /> ออกจากระบบ
+            <button type="button" className="btn btn-frosted" onClick={handleLogout}>
+              <LogOut size={15} /> ออก
             </button>
           </div>
         </div>
@@ -319,6 +352,32 @@ export function AdminPage() {
             <div className="status-banner" role="status" style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
               <CheckCircle2 size={18} color="#15803d" />
               <strong>{toast}</strong>
+            </div>
+          )}
+
+          {dbSyncStatus.message && (
+            <div
+              role="status"
+              style={{
+                marginBottom: 16,
+                padding: '10px 14px',
+                borderRadius: 10,
+                fontSize: '0.84rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                background:
+                  dbSyncStatus.state === 'error'
+                    ? '#fef2f2'
+                    : dbSyncStatus.state === 'saved'
+                      ? 'var(--emerald-soft)'
+                      : 'var(--blue-soft)',
+                color: dbSyncStatus.state === 'error' ? '#991b1b' : 'var(--ink-primary)',
+                border: '1px solid var(--border-light)',
+              }}
+            >
+              <Database size={16} />
+              <span>{dbSyncStatus.message}</span>
             </div>
           )}
 
@@ -1476,6 +1535,98 @@ export function AdminPage() {
           )}
         </div>
       </section>
+
+      {ghModalOpen && (
+        <div className="modal-overlay" role="dialog" aria-modal="true" onClick={() => setGhModalOpen(false)}>
+          <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Database size={20} color="var(--blue-600)" />
+                <strong>เชื่อมต่อฐานข้อมูล GitHub (school-db.json)</strong>
+              </div>
+              <button type="button" className="modal-close-btn" onClick={() => setGhModalOpen(false)} aria-label="ปิด">
+                <X size={18} />
+              </button>
+            </div>
+
+            <p style={{ marginTop: 0, fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
+              เมื่อใส่ <strong>GitHub Personal Access Token</strong> (สิทธิ์ <code>Contents: Read and write</code>) ทุกการแก้ไขในหน้า Admin จะบันทึกลงไฟล์ <code>public/data/school-db.json</code> บน GitHub โดยอัตโนมัติ และผู้เข้าชมทุกคนจะเห็นข้อมูลใหม่ทันที
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveGithubConfig(ghConfig);
+                setGhModalOpen(false);
+                notify('บันทึกการตั้งค่าการเชื่อมต่อฐานข้อมูล GitHub เรียบร้อยแล้ว');
+              }}
+            >
+              <div className="form-grid" style={{ marginBottom: 12 }}>
+                <div className="form-field">
+                  <label className="form-label">GitHub Owner</label>
+                  <input
+                    className="form-input"
+                    value={ghConfig.owner}
+                    onChange={(e) => setGhConfig({ ...ghConfig, owner: e.target.value })}
+                  />
+                </div>
+                <div className="form-field">
+                  <label className="form-label">Repository</label>
+                  <input
+                    className="form-input"
+                    value={ghConfig.repo}
+                    onChange={(e) => setGhConfig({ ...ghConfig, repo: e.target.value })}
+                  />
+                </div>
+                <div className="form-field">
+                  <label className="form-label">Branch</label>
+                  <input
+                    className="form-input"
+                    value={ghConfig.branch}
+                    onChange={(e) => setGhConfig({ ...ghConfig, branch: e.target.value })}
+                  />
+                </div>
+                <div className="form-field">
+                  <label className="form-label">Database File Path</label>
+                  <input
+                    className="form-input"
+                    value={ghConfig.path}
+                    onChange={(e) => setGhConfig({ ...ghConfig, path: e.target.value })}
+                  />
+                </div>
+                <div className="form-field full">
+                  <label className="form-label">GitHub Personal Access Token (เก็บเฉพาะในเครื่องผู้ดูแล)</label>
+                  <input
+                    type="password"
+                    className="form-input"
+                    placeholder="github_pat_..."
+                    value={ghConfig.token}
+                    onChange={(e) => setGhConfig({ ...ghConfig, token: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', marginBottom: 16 }}>
+                <input
+                  type="checkbox"
+                  checked={ghConfig.autoSync}
+                  onChange={(e) => setGhConfig({ ...ghConfig, autoSync: e.target.checked })}
+                />
+                บันทึกขึ้น GitHub อัตโนมัติทุกครั้งที่มีการแก้ไขในหน้า Admin
+              </label>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button type="button" className="btn btn-outline" onClick={() => setGhModalOpen(false)}>
+                  ยกเลิก
+                </button>
+                <button type="submit" className="btn btn-blue">
+                  <Save size={15} /> บันทึกการเชื่อมต่อ
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

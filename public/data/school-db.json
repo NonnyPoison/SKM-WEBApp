@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-17T09:04:54.158Z",
+  "updatedAt": "2026-12-17T09:09:51.928Z",
   "schoolInfo": {
     "nameTh": "โรงเรียนศรีขวัญเมือง",
     "nameEn": "SRIKHWANMUANG SCHOOL",
@@ -316,15 +316,6 @@
     }
   ],
   "learningMedia": [
-    {
-      "id": "lm-1",
-      "grade": "ป.1",
-      "subject": "ภาษาไทย",
-      "title": "หน่วยที่ 1: ฝึกอ่านออกเสียงและสะกดคำพื้นฐาน (เตรียมสอบ RT)",
-      "format": "วิดีโอ + ใบงาน",
-      "items": 24,
-      "source": "DLTV / ครูศรีขวัญเมือง"
-    },
     {
       "id": "lm-2",
       "grade": "ป.2",

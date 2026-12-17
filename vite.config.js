@@ -36,6 +36,6 @@ function localDbSavePlugin() {
 }
 
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? '/SKM-WEBApp/' : '/',
+  base: '/',
   plugins: [react(), localDbSavePlugin()],
 })

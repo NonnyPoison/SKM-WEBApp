@@ -611,7 +611,7 @@ export function AdminPage() {
                           const file = e.target.files?.[0];
                           if (!file) return;
                           try {
-                            const dataUrl = await readAndResizeImage(file, 800, 0.8);
+                            const dataUrl = await readAndResizeImage(file, 720, 0.78);
                             setNewsForm((prev) => ({ ...prev, image: dataUrl }));
                           } catch (err) {
                             notify(err.message);
@@ -870,7 +870,7 @@ export function AdminPage() {
                           const file = e.target.files?.[0];
                           if (!file) return;
                           try {
-                            const dataUrl = await readAndResizeImage(file, 800, 0.8);
+                            const dataUrl = await readAndResizeImage(file, 720, 0.78);
                             setVideoForm((prev) => ({ ...prev, thumb: dataUrl }));
                           } catch (err) {
                             notify(err.message);
@@ -1216,7 +1216,7 @@ export function AdminPage() {
                           const file = e.target.files?.[0];
                           if (!file) return;
                           try {
-                            const dataUrl = await readAndResizeImage(file, 360, 0.82);
+                            const dataUrl = await readAndResizeImage(file, 220, 0.76);
                             setStaffForm((prev) => ({ ...prev, photo: dataUrl }));
                           } catch (err) {
                             notify(err.message);
@@ -1742,7 +1742,7 @@ export function AdminPage() {
                           const file = e.target.files?.[0];
                           if (!file) return;
                           try {
-                            const dataUrl = await readAndResizeImage(file, 960, 0.84);
+                            const dataUrl = await readAndResizeImage(file, 840, 0.8);
                             setWelcomeForm((prev) => ({ ...prev, image: dataUrl }));
                             notify('อัปโหลดรูปตัวอย่างเรียบร้อย กด "บันทึกหน้ายินดีต้อนรับ" เพื่อใช้งานจริง');
                           } catch (err) {

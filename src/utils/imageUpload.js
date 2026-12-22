@@ -15,7 +15,8 @@ export function readAndResizeImage(file, maxWidth = 800, quality = 0.8) {
       const img = new Image();
       img.onerror = () => reject(new Error('ไฟล์รูปภาพไม่ถูกต้อง'));
       img.onload = () => {
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const longest = Math.max(img.width, img.height);
+        const scale = longest > maxWidth ? maxWidth / longest : 1;
         const w = Math.round(img.width * scale);
         const h = Math.round(img.height * scale);
         const canvas = document.createElement('canvas');

@@ -7,6 +7,7 @@ export function SchoolCrest({ size = 48 }) {
       alt="ตราโรงเรียนศรีขวัญเมือง"
       width={size}
       height={size}
+      decoding="async"
       style={{
         width: size,
         height: size,

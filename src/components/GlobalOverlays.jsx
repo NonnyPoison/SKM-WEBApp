@@ -15,7 +15,6 @@ import { useSchoolStore } from '../context/SchoolStoreContext';
 import { useRouter } from '../context/RouterContext';
 import { useLang } from '../context/LangContext';
 import { CAMPUS_BUILDINGS, SAMPLE_CERTIFICATES } from '../data/schoolData';
-import { answerFromSiteOnly } from '../utils/schoolAiAssistant';
 import { assetUrl } from '../utils/assetUrl';
 
 const PROMPTS_BY_PERSONA = {
@@ -106,8 +105,17 @@ export function GlobalOverlays({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [setSearchOpen, setPortalOpen, setCertOpen]);
 
-  function getBotReply(text) {
-    return answerFromSiteOnly(text, store);
+  async function sendChat(text) {
+    const clean = text.trim();
+    if (!clean) return;
+    setChatInput('');
+    const { answerFromSiteOnly } = await import('../utils/schoolAiAssistant');
+    const reply = answerFromSiteOnly(clean, store);
+    setMessages((prev) => [
+      ...prev,
+      { role: 'user', text: clean },
+      { role: 'bot', text: reply.text, action: reply.action },
+    ]);
   }
 
   function closeWelcome() {
@@ -142,18 +150,6 @@ export function GlobalOverlays({
       // ignore
     }
     setShowCookie(false);
-  }
-
-  function sendChat(text) {
-    const clean = text.trim();
-    if (!clean) return;
-    const reply = getBotReply(clean);
-    setMessages((prev) => [
-      ...prev,
-      { role: 'user', text: clean },
-      { role: 'bot', text: reply.text, action: reply.action },
-    ]);
-    setChatInput('');
   }
 
   const chatPrompts = lang === 'en' ? PROMPTS_EN : PROMPTS_BY_PERSONA[persona] || PROMPTS_BY_PERSONA.parent;

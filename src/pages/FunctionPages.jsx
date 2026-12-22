@@ -170,6 +170,8 @@ export function StaffPage() {
                   <img
                     src={p.photo}
                     alt={p.name}
+                    loading="lazy"
+                    decoding="async"
                     style={{
                       width: 96,
                       height: 96,
@@ -300,6 +302,8 @@ export function NewsPage() {
                   <img
                     src={assetUrl(item.image)}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     style={{ width: '100%', height: 180, objectFit: 'cover' }}
                   />
                 )}

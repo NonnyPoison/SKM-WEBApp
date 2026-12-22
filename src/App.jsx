@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { SchoolStoreProvider } from './context/SchoolStoreContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { LangProvider, useLang } from './context/LangContext';
@@ -7,24 +7,26 @@ import { Footer } from './components/Footer';
 import { GlobalOverlays } from './components/GlobalOverlays';
 import { FestivalAmbientLayer, FestivalTopBanner } from './components/FestivalLayer';
 import { HomePage } from './pages/HomePage';
-import {
-  AboutPage,
-  AchievementsPage,
-  CalendarPage,
-  CampusPage,
-  DataCenterPage,
-  LearningMediaPage,
-  NewsPage,
-  ObecEServicePage,
-  OnetPage,
-  OpenDataPage,
-  SarPage,
-  ServicesPage,
-  SkmNewsPage,
-  StaffPage,
-} from './pages/FunctionPages';
-import { AdminPage } from './pages/AdminPage';
-import { StudentsPage } from './pages/StudentsPage';
+
+const loadFnPages = () => import('./pages/FunctionPages');
+const lazyPage = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+
+const AboutPage = lazyPage(loadFnPages, 'AboutPage');
+const StaffPage = lazyPage(loadFnPages, 'StaffPage');
+const AchievementsPage = lazyPage(loadFnPages, 'AchievementsPage');
+const NewsPage = lazyPage(loadFnPages, 'NewsPage');
+const CalendarPage = lazyPage(loadFnPages, 'CalendarPage');
+const SkmNewsPage = lazyPage(loadFnPages, 'SkmNewsPage');
+const LearningMediaPage = lazyPage(loadFnPages, 'LearningMediaPage');
+const DataCenterPage = lazyPage(loadFnPages, 'DataCenterPage');
+const SarPage = lazyPage(loadFnPages, 'SarPage');
+const OnetPage = lazyPage(loadFnPages, 'OnetPage');
+const OpenDataPage = lazyPage(loadFnPages, 'OpenDataPage');
+const CampusPage = lazyPage(loadFnPages, 'CampusPage');
+const ObecEServicePage = lazyPage(loadFnPages, 'ObecEServicePage');
+const ServicesPage = lazyPage(loadFnPages, 'ServicesPage');
+const StudentsPage = lazyPage(() => import('./pages/StudentsPage'), 'StudentsPage');
+const AdminPage = lazyPage(() => import('./pages/AdminPage'), 'AdminPage');
 
 function AppShell() {
   const { path } = useRouter();
@@ -128,7 +130,11 @@ function AppShell() {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      <main id="main-content">{renderPage()}</main>
+      <main id="main-content">
+        <Suspense fallback={<div className="container" style={{ padding: '48px 20px', color: 'var(--ink-muted)' }}>{t('กำลังโหลด...', 'Loading...')}</div>}>
+          {renderPage()}
+        </Suspense>
+      </main>
 
       <Footer />
 

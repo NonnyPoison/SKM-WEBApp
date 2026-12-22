@@ -81,7 +81,7 @@ export async function persistDatabaseToRemote(storeSnapshot, commitMessage = 'ch
     updatedAt: new Date().toISOString(),
     ...storeSnapshot,
   };
-  const jsonString = JSON.stringify(payload, null, 2);
+  const jsonString = JSON.stringify(payload);
 
   // 1. Try local Vite dev server endpoint first (instant write to public/data/school-db.json)
   if (import.meta.env.DEV) {

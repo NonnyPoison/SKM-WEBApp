@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -14,7 +14,9 @@ import {
   KeyRound,
   Lock,
   LogOut,
+  MessageSquareHeart,
   Newspaper,
+  Palette,
   Plus,
   RotateCcw,
   Save,
@@ -34,6 +36,18 @@ import { readAndResizeImage } from '../utils/imageUpload';
 import { parseVideoEmbed } from '../utils/videoEmbed';
 import { STUDENT_CLASSES } from '../data/studentsData';
 import { loadGithubConfig, saveGithubConfig } from '../utils/githubDbSync';
+import { assetUrl } from '../utils/assetUrl';
+import {
+  DEFAULT_FESTIVAL_THEME,
+  DEFAULT_WELCOME_CONFIG,
+  FESTIVAL_PRESETS,
+  getFestivalPresetById,
+} from '../data/festivalThemes';
+import {
+  formatThaiMonthYearFromDate,
+  getCalendarRelativeStatus,
+  parseCalendarEventDates,
+} from '../utils/calendarSort';
 
 export function AdminPage() {
   const {
@@ -46,7 +60,11 @@ export function AdminPage() {
     petitions,
     studentsByYear,
     activeStudentYear,
+    welcomeConfig,
+    festivalTheme,
     updateSchoolInfo,
+    updateWelcomeConfig,
+    updateFestivalTheme,
     addNews,
     updateNews,
     deleteNews,
@@ -54,6 +72,7 @@ export function AdminPage() {
     updateVideoNews,
     deleteVideoNews,
     addCalendarEvent,
+    updateCalendarEvent,
     deleteCalendarEvent,
     addStaff,
     updateStaff,
@@ -92,6 +111,34 @@ export function AdminPage() {
   // School Info form state
   const [infoForm, setInfoForm] = useState(schoolInfo);
 
+  // Welcome Popup form state
+  const [welcomeForm, setWelcomeForm] = useState(() => ({
+    ...DEFAULT_WELCOME_CONFIG,
+    ...(welcomeConfig || {}),
+  }));
+
+  // Festival Theme form state
+  const [festivalForm, setFestivalForm] = useState(() => ({
+    ...DEFAULT_FESTIVAL_THEME,
+    ...(festivalTheme || {}),
+  }));
+
+  useEffect(() => {
+    setInfoForm(schoolInfo);
+  }, [schoolInfo]);
+
+  useEffect(() => {
+    if (welcomeConfig) {
+      setWelcomeForm((prev) => ({ ...prev, ...welcomeConfig }));
+    }
+  }, [welcomeConfig]);
+
+  useEffect(() => {
+    if (festivalTheme) {
+      setFestivalForm((prev) => ({ ...prev, ...festivalTheme }));
+    }
+  }, [festivalTheme]);
+
   // News form state (add or edit)
   const [editingNewsId, setEditingNewsId] = useState(null);
   const [newsForm, setNewsForm] = useState({
@@ -116,10 +163,12 @@ export function AdminPage() {
   });
   const parsedVideoEmbed = parseVideoEmbed(videoForm.embedInput);
 
-  // Calendar form
+  // Calendar form (add or edit)
+  const [editingCalId, setEditingCalId] = useState(null);
+  const [calDatePicker, setCalDatePicker] = useState('');
   const [calForm, setCalForm] = useState({
     day: '10',
-    month: 'ก.พ. 70',
+    month: 'ม.ค. 70',
     title: '',
     location: 'อาคารอเนกประสงค์',
     type: 'กิจกรรม',
@@ -401,6 +450,12 @@ export function AdminPage() {
             </button>
             <button type="button" className={`pill-btn ${tab === 'media' ? 'is-active' : ''}`} onClick={() => setTab('media')}>
               <BookOpen size={14} style={{ marginRight: 6 }} /> {t('คลังสื่อ', 'Media')} ({learningMedia.length})
+            </button>
+            <button type="button" className={`pill-btn ${tab === 'welcome' ? 'is-active' : ''}`} onClick={() => setTab('welcome')}>
+              <MessageSquareHeart size={14} style={{ marginRight: 6 }} /> {t('หน้าต้อนรับ', 'Welcome Popup')}
+            </button>
+            <button type="button" className={`pill-btn ${tab === 'festival' ? 'is-active' : ''}`} onClick={() => setTab('festival')}>
+              <Palette size={14} style={{ marginRight: 6 }} /> {t('ธีมเทศกาล', 'Festival Theme')}
             </button>
           </div>
 
@@ -942,7 +997,7 @@ export function AdminPage() {
             </div>
           )}
 
-          {/* TAB 3: CALENDAR CRUD */}
+          {/* TAB 3: CALENDAR CRUD (AUTO-SORTED BY NEAREST UPCOMING DATE) */}
           {tab === 'calendar' && (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 24, alignItems: 'start' }}>
               <form
@@ -951,46 +1006,172 @@ export function AdminPage() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!calForm.title.trim()) return;
-                  addCalendarEvent({ ...calForm, isoStart: '20270210T083000', isoEnd: '20270210T160000' });
-                  setCalForm({ day: '10', month: 'ก.พ. 70', title: '', location: 'อาคารอเนกประสงค์', type: 'กิจกรรม' });
-                  notify('เพิ่มกิจกรรมในปฏิทินเรียบร้อยแล้ว');
+                  const parsed = parseCalendarEventDates(calForm);
+                  const payload = {
+                    ...calForm,
+                    isoStart: parsed?.isoStart || '20270110T083000',
+                    isoEnd: parsed?.isoEnd || '20270110T160000',
+                  };
+                  if (editingCalId) {
+                    updateCalendarEvent(editingCalId, payload);
+                    setEditingCalId(null);
+                    notify('อัปเดตกำหนดการและจัดเรียงตามวันที่ใกล้จะมาถึงเรียบร้อยแล้ว');
+                  } else {
+                    addCalendarEvent(payload);
+                    notify('เพิ่มกิจกรรมในปฏิทินเรียบร้อยแล้ว (จัดเรียงวันที่ใกล้จะมาถึงขึ้นบนสุดอัตโนมัติ)');
+                  }
+                  setCalDatePicker('');
+                  setCalForm({ day: '10', month: 'ม.ค. 70', title: '', location: 'อาคารอเนกประสงค์', type: 'กิจกรรม' });
                 }}
               >
-                <h2 style={{ margin: '0 0 14px', fontFamily: 'var(--font-serif)', fontSize: '1.15rem' }}>เพิ่มกำหนดการใหม่</h2>
+                <h2 style={{ margin: '0 0 14px', fontFamily: 'var(--font-serif)', fontSize: '1.15rem' }}>
+                  {editingCalId ? 'แก้ไขกำหนดการปฏิทิน' : 'เพิ่มกำหนดการใหม่'}
+                </h2>
+                <div className="form-field" style={{ marginBottom: 12 }}>
+                  <label className="form-label">เลือกจากปฏิทิน (กรอกวันที่และเดือน พ.ศ. ให้อัตโนมัติ)</label>
+                  <input
+                    type="date"
+                    className="form-input"
+                    value={calDatePicker}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCalDatePicker(val);
+                      const formatted = formatThaiMonthYearFromDate(val);
+                      if (formatted) {
+                        setCalForm((prev) => ({
+                          ...prev,
+                          day: formatted.day,
+                          month: formatted.month,
+                        }));
+                      }
+                    }}
+                  />
+                </div>
                 <div className="form-grid" style={{ marginBottom: 12 }}>
                   <div className="form-field">
-                    <label className="form-label">วันที่</label>
-                    <input className="form-input" value={calForm.day} onChange={(e) => setCalForm({ ...calForm, day: e.target.value })} />
+                    <label className="form-label">วันที่ (ระบุช่วงวันได้ เช่น 24-25)</label>
+                    <input
+                      className="form-input"
+                      placeholder="เช่น 23 หรือ 24-25"
+                      value={calForm.day}
+                      onChange={(e) => setCalForm({ ...calForm, day: e.target.value })}
+                    />
                   </div>
                   <div className="form-field">
-                    <label className="form-label">เดือน / ปี</label>
-                    <input className="form-input" value={calForm.month} onChange={(e) => setCalForm({ ...calForm, month: e.target.value })} />
+                    <label className="form-label">เดือน / ปี พ.ศ. ย่อ</label>
+                    <input
+                      className="form-input"
+                      placeholder="เช่น ธ.ค. 69 หรือ ม.ค. 70"
+                      value={calForm.month}
+                      onChange={(e) => setCalForm({ ...calForm, month: e.target.value })}
+                    />
                   </div>
                 </div>
                 <div className="form-field" style={{ marginBottom: 12 }}>
                   <label className="form-label">ชื่อกิจกรรม *</label>
                   <input className="form-input" required value={calForm.title} onChange={(e) => setCalForm({ ...calForm, title: e.target.value })} />
                 </div>
-                <div className="form-field" style={{ marginBottom: 16 }}>
-                  <label className="form-label">สถานที่</label>
-                  <input className="form-input" value={calForm.location} onChange={(e) => setCalForm({ ...calForm, location: e.target.value })} />
+                <div className="form-grid" style={{ marginBottom: 16 }}>
+                  <div className="form-field">
+                    <label className="form-label">สถานที่</label>
+                    <input className="form-input" value={calForm.location} onChange={(e) => setCalForm({ ...calForm, location: e.target.value })} />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">ประเภท</label>
+                    <select className="form-select" value={calForm.type} onChange={(e) => setCalForm({ ...calForm, type: e.target.value })}>
+                      <option>กิจกรรม</option>
+                      <option>วิชาการ</option>
+                      <option>รับสมัคร</option>
+                      <option>วันสำคัญ</option>
+                    </select>
+                  </div>
                 </div>
-                <button type="submit" className="btn btn-blue"><Plus size={16} /> เพิ่มในปฏิทิน</button>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="submit" className="btn btn-blue">
+                    <Plus size={16} /> {editingCalId ? 'บันทึกการแก้ไข' : 'เพิ่มในปฏิทิน'}
+                  </button>
+                  {editingCalId && (
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => {
+                        setEditingCalId(null);
+                        setCalDatePicker('');
+                        setCalForm({ day: '10', month: 'ม.ค. 70', title: '', location: 'อาคารอเนกประสงค์', type: 'กิจกรรม' });
+                      }}
+                    >
+                      ยกเลิก
+                    </button>
+                  )}
+                </div>
               </form>
 
               <div className="card" style={{ padding: 20 }}>
-                <h3 style={{ margin: '0 0 12px', fontSize: '1.05rem' }}>รายการปฏิทินทั้งหมด ({calendarEvents.length})</h3>
-                {calendarEvents.map((ev) => (
-                  <div key={ev.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <strong>{ev.day} {ev.month}</strong> — {ev.title}
-                      <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>{ev.location}</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem' }}>รายการปฏิทินทั้งหมด ({calendarEvents.length})</h3>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--blue-600)', fontWeight: 600 }}>
+                    เรียงวันที่ใกล้จะมาถึงไว้บนสุดอัตโนมัติ
+                  </span>
+                </div>
+                {calendarEvents.map((ev) => {
+                  const rel = getCalendarRelativeStatus(ev);
+                  return (
+                    <div
+                      key={ev.id}
+                      style={{
+                        padding: '10px 0',
+                        borderBottom: '1px solid var(--border-light)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 10,
+                        opacity: rel.state === 'past' ? 0.65 : 1,
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <strong>{ev.day} {ev.month}</strong> — {ev.title}
+                          {rel.labelTh && (
+                            <span className={`cal-status-chip is-${rel.state}`}>{rel.labelTh}</span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>{ev.location} • {ev.type}</div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                        <button
+                          type="button"
+                          className="btn btn-outline"
+                          style={{ padding: '6px 10px' }}
+                          title="แก้ไข"
+                          onClick={() => {
+                            setEditingCalId(ev.id);
+                            setCalForm({
+                              day: ev.day || '',
+                              month: ev.month || '',
+                              title: ev.title || '',
+                              location: ev.location || '',
+                              type: ev.type || 'กิจกรรม',
+                            });
+                          }}
+                        >
+                          <Edit3 size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline"
+                          style={{ padding: '6px 10px', color: '#b91c1c' }}
+                          title="ลบ"
+                          onClick={() => {
+                            deleteCalendarEvent(ev.id);
+                            notify('ลบกำหนดการแล้ว');
+                          }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
                     </div>
-                    <button type="button" className="btn btn-outline" style={{ padding: '6px 10px', color: '#b91c1c' }} onClick={() => { deleteCalendarEvent(ev.id); notify('ลบกำหนดการแล้ว'); }}>
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1483,6 +1664,517 @@ export function AdminPage() {
                 ))}
               </div>
             </div>
+          )}
+
+          {/* TAB 7: WELCOME POPUP CUSTOMIZER */}
+          {tab === 'welcome' && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1.15fr 1fr', gap: 24, alignItems: 'start' }}>
+              <form
+                className="card"
+                style={{ padding: 24 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  updateWelcomeConfig({
+                    ...welcomeForm,
+                    updatedKey: `w-${Date.now()}`,
+                  });
+                  try {
+                    localStorage.removeItem('skm_hide_welcome_v2');
+                  } catch {
+                    // ignore
+                  }
+                  notify('บันทึกหน้ายินดีต้อนรับเรียบร้อยแล้ว (ผู้เข้าชมทุกคนจะเห็นหน้าต้อนรับชุดใหม่ทันที)');
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+                  <div>
+                    <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.2rem' }}>
+                      ตั้งค่าหน้าต่างยินดีต้อนรับ (Welcome Popup)
+                    </h2>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                      เปลี่ยนรูปภาพ โปสเตอร์กิจกรรม หัวข้อ และข้อความต้อนรับเมื่อผู้ชมเข้าสู่เว็บไซต์
+                    </div>
+                  </div>
+                  <label
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '6px 12px',
+                      borderRadius: 999,
+                      background: welcomeForm.enabled ? 'var(--emerald-soft)' : 'var(--bg-subtle)',
+                      fontWeight: 600,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(welcomeForm.enabled)}
+                      onChange={(e) => setWelcomeForm({ ...welcomeForm, enabled: e.target.checked })}
+                    />
+                    {welcomeForm.enabled ? 'เปิดแสดงผลอยู่' : 'ปิดการแสดงผล'}
+                  </label>
+                </div>
+
+                <div className="form-field" style={{ marginBottom: 12 }}>
+                  <label className="form-label">รูปแบบการจัดวาง</label>
+                  <select
+                    className="form-select"
+                    value={welcomeForm.layout || 'standard'}
+                    onChange={(e) => setWelcomeForm({ ...welcomeForm, layout: e.target.value })}
+                  >
+                    <option value="standard">การ์ดมาตรฐาน (รูปภาพแบนเนอร์ + หัวข้อ + ข้อความ)</option>
+                    <option value="poster">โปสเตอร์เต็มกรอบ (แสดงรูปโปสเตอร์ทั้งภาพโดยไม่ตัดขอบ)</option>
+                  </select>
+                </div>
+
+                <div className="form-field" style={{ marginBottom: 14 }}>
+                  <label className="form-label">รูปภาพหน้ายินดีต้อนรับ (อัปโหลดรูปจากเครื่อง หรือเลือกภาพโรงเรียน)</label>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <label className="btn btn-outline" style={{ padding: '7px 12px', fontSize: '0.82rem', cursor: 'pointer' }}>
+                      <ImagePlus size={15} /> อัปโหลดรูปภาพใหม่
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const dataUrl = await readAndResizeImage(file, 960, 0.84);
+                            setWelcomeForm((prev) => ({ ...prev, image: dataUrl }));
+                            notify('อัปโหลดรูปตัวอย่างเรียบร้อย กด "บันทึกหน้ายินดีต้อนรับ" เพื่อใช้งานจริง');
+                          } catch (err) {
+                            notify(err.message);
+                          }
+                        }}
+                      />
+                    </label>
+                    <input
+                      className="form-input"
+                      style={{ flex: 1, minWidth: 180 }}
+                      placeholder="หรือวาง URL รูปภาพ เช่น /images/campus-hero.jpg"
+                      value={welcomeForm.image || ''}
+                      onChange={(e) => setWelcomeForm({ ...welcomeForm, image: e.target.value })}
+                    />
+                  </div>
+                  <div className="pill-row" style={{ marginTop: 8 }}>
+                    {[
+                      { label: 'ภาพอาคารเรียนหลัก', url: '/images/campus-hero.jpg' },
+                      { label: 'ภาพห้องสมุด', url: '/images/library.jpg' },
+                      { label: 'ภาพห้องวิทยาศาสตร์', url: '/images/science-lab.jpg' },
+                    ].map((presetImg) => (
+                      <button
+                        key={presetImg.url}
+                        type="button"
+                        className="pill-btn"
+                        style={{ fontSize: '0.76rem', padding: '4px 10px' }}
+                        onClick={() => setWelcomeForm({ ...welcomeForm, image: presetImg.url })}
+                      >
+                        {presetImg.label}
+                      </button>
+                    ))}
+                    {welcomeForm.image && (
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        style={{ fontSize: '0.76rem', padding: '4px 10px', color: '#b91c1c' }}
+                        onClick={() => setWelcomeForm({ ...welcomeForm, image: '' })}
+                      >
+                        ไม่แสดงรูปภาพ
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="form-grid" style={{ marginBottom: 12 }}>
+                  <div className="form-field">
+                    <label className="form-label">ป้ายกำกับด้านบน (ภาษาไทย)</label>
+                    <input
+                      className="form-input"
+                      placeholder="เช่น สพป.อุดรธานี เขต 3 หรือ ประกาศสำคัญ"
+                      value={welcomeForm.badgeTh || ''}
+                      onChange={(e) => setWelcomeForm({ ...welcomeForm, badgeTh: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">ป้ายกำกับด้านบน (ภาษาอังกฤษ)</label>
+                    <input
+                      className="form-input"
+                      placeholder="e.g. Special Announcement"
+                      value={welcomeForm.badgeEn || ''}
+                      onChange={(e) => setWelcomeForm({ ...welcomeForm, badgeEn: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-grid" style={{ marginBottom: 12 }}>
+                  <div className="form-field">
+                    <label className="form-label">หัวข้อต้อนรับ (ภาษาไทย)</label>
+                    <input
+                      className="form-input"
+                      placeholder="เช่น ยินดีต้อนรับสู่ โรงเรียนศรีขวัญเมือง"
+                      value={welcomeForm.titleTh || ''}
+                      onChange={(e) => setWelcomeForm({ ...welcomeForm, titleTh: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">หัวข้อต้อนรับ (ภาษาอังกฤษ)</label>
+                    <input
+                      className="form-input"
+                      placeholder="e.g. Welcome to Srikhwanmuang School"
+                      value={welcomeForm.titleEn || ''}
+                      onChange={(e) => setWelcomeForm({ ...welcomeForm, titleEn: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-field" style={{ marginBottom: 12 }}>
+                  <label className="form-label">ข้อความรายละเอียด (ภาษาไทย)</label>
+                  <textarea
+                    rows={3}
+                    className="form-textarea"
+                    placeholder="ข้อความประชาสัมพันธ์หรือคำอวยพร..."
+                    value={welcomeForm.messageTh || ''}
+                    onChange={(e) => setWelcomeForm({ ...welcomeForm, messageTh: e.target.value })}
+                  />
+                </div>
+
+                <div className="form-field" style={{ marginBottom: 12 }}>
+                  <label className="form-label">ข้อความรายละเอียด (ภาษาอังกฤษ — เว้นว่างเพื่อใช้ภาษาไทยได้)</label>
+                  <textarea
+                    rows={2}
+                    className="form-textarea"
+                    placeholder="English welcome message (optional)..."
+                    value={welcomeForm.messageEn || ''}
+                    onChange={(e) => setWelcomeForm({ ...welcomeForm, messageEn: e.target.value })}
+                  />
+                </div>
+
+                <div className="form-grid" style={{ marginBottom: 16 }}>
+                  <div className="form-field">
+                    <label className="form-label">ข้อความปุ่มหลัก</label>
+                    <input
+                      className="form-input"
+                      value={welcomeForm.buttonTextTh || ''}
+                      onChange={(e) => setWelcomeForm({ ...welcomeForm, buttonTextTh: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">ลิงก์ปุ่มเสริม (ไม่บังคับ เช่น /news, /calendar)</label>
+                    <input
+                      className="form-input"
+                      placeholder="เว้นว่างหากไม่ต้องการปุ่มลิงก์เสริม"
+                      value={welcomeForm.linkUrl || ''}
+                      onChange={(e) => setWelcomeForm({ ...welcomeForm, linkUrl: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <button type="submit" className="btn btn-blue">
+                    <Save size={16} /> บันทึกหน้ายินดีต้อนรับ
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => {
+                      setWelcomeForm(DEFAULT_WELCOME_CONFIG);
+                      notify('โหลดค่ามาตรฐานแล้ว กดบันทึกเพื่อยืนยัน');
+                    }}
+                  >
+                    คืนค่าข้อความมาตรฐาน
+                  </button>
+                </div>
+              </form>
+
+              {/* LIVE PREVIEW OF WELCOME MODAL */}
+              <div className="card" style={{ padding: 20 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem' }}>ตัวอย่างหน้ายินดีต้อนรับ (Live Preview)</h3>
+                  <span className={`tag-badge ${welcomeForm.enabled ? 'gold' : ''}`}>
+                    {welcomeForm.enabled ? 'เปิดใช้งาน' : 'ปิดอยู่'}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    padding: 18,
+                    borderRadius: 14,
+                    border: '1px solid var(--border-strong)',
+                    background: 'var(--bg-card)',
+                    boxShadow: 'var(--shadow-md)',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 12 }}>
+                    <div>
+                      {welcomeForm.badgeTh && <span className="tag-badge gold">{welcomeForm.badgeTh}</span>}
+                      {welcomeForm.titleTh && (
+                        <h3 style={{ margin: '8px 0 0', fontFamily: 'var(--font-serif)', fontSize: '1.15rem' }}>
+                          {welcomeForm.titleTh}
+                        </h3>
+                      )}
+                    </div>
+                  </div>
+                  {welcomeForm.image && (
+                    <img
+                      src={assetUrl(welcomeForm.image)}
+                      alt="ตัวอย่างหน้าต้อนรับ"
+                      style={{
+                        width: '100%',
+                        maxHeight: welcomeForm.layout === 'poster' ? 340 : 210,
+                        objectFit: welcomeForm.layout === 'poster' ? 'contain' : 'cover',
+                        background: 'var(--bg-subtle)',
+                        borderRadius: 10,
+                        marginBottom: 12,
+                      }}
+                    />
+                  )}
+                  {welcomeForm.messageTh && (
+                    <p style={{ margin: '0 0 14px', fontSize: '0.88rem', color: 'var(--ink-secondary)', whiteSpace: 'pre-line' }}>
+                      {welcomeForm.messageTh}
+                    </p>
+                  )}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>☐ ไม่ต้องแสดงอีกในวันนี้</span>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      {welcomeForm.linkUrl?.trim() && (
+                        <span className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem', pointerEvents: 'none' }}>
+                          {welcomeForm.linkTextTh || 'ดูรายละเอียด'}
+                        </span>
+                      )}
+                      <span className="btn btn-blue" style={{ padding: '6px 14px', fontSize: '0.82rem', pointerEvents: 'none' }}>
+                        {welcomeForm.buttonTextTh || 'เข้าสู่เว็บไซต์'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 8: SEASONAL & FESTIVAL THEME MANAGER */}
+          {tab === 'festival' && (
+            <form
+              className="card"
+              style={{ padding: 26 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                updateFestivalTheme(festivalForm);
+                notify(
+                  festivalForm.presetId === 'none'
+                    ? 'กลับไปใช้ธีมมาตรฐานของโรงเรียนเรียบร้อยแล้ว'
+                    : `เปิดใช้งานธีม "${getFestivalPresetById(festivalForm.presetId).nameTh}" เรียบร้อยแล้ว!`
+                );
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
+                <div>
+                  <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.25rem' }}>
+                    ระบบจัดการธีมตามเทศกาลและวันสำคัญ
+                  </h2>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                    เลือกบรรยากาศเทศกาล แถบคำอวยพรด้านบน เอฟเฟกต์เคลื่อนไหว หรือโหมดไว้อาลัยให้แสดงผลทั่วทั้งเว็บไซต์
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {festivalForm.presetId !== 'none' && (
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => {
+                        setFestivalForm(DEFAULT_FESTIVAL_THEME);
+                        updateFestivalTheme(DEFAULT_FESTIVAL_THEME);
+                        notify('ปิดธีมเทศกาลและกลับสู่ธีมปกติของโรงเรียนแล้ว');
+                      }}
+                    >
+                      ปิดธีมเทศกาล (กลับสู่ปกติ)
+                    </button>
+                  )}
+                  <button type="submit" className="btn btn-blue">
+                    <Save size={16} /> บันทึกธีมเทศกาล
+                  </button>
+                </div>
+              </div>
+
+              {/* PRESET SELECTOR CARDS */}
+              <div className="festival-preset-grid" style={{ marginBottom: 22 }}>
+                {FESTIVAL_PRESETS.map((preset) => {
+                  const selected = festivalForm.presetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`festival-preset-card ${selected ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        setFestivalForm({
+                          ...festivalForm,
+                          presetId: preset.id,
+                          icon: preset.icon,
+                          effect: preset.effect,
+                          showBanner: preset.showBanner,
+                          showParticles: preset.showParticles,
+                          applyColorAccent: preset.applyColorAccent,
+                          bannerTextTh: preset.bannerTextTh,
+                          bannerTextEn: preset.bannerTextEn,
+                        });
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                        <span style={{ fontSize: '1.4rem' }}>{preset.icon}</span>
+                        {selected && <span className="tag-badge gold">เลือกอยู่</span>}
+                      </div>
+                      <strong style={{ fontSize: '0.92rem' }}>{preset.nameTh}</strong>
+                      <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>{preset.seasonHint}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* LIVE BANNER PREVIEW */}
+              {festivalForm.presetId !== 'none' && (
+                <div style={{ marginBottom: 20 }}>
+                  <div className="form-label" style={{ marginBottom: 6 }}>ตัวอย่างแถบป้ายเทศกาลด้านบนสุดของเว็บไซต์:</div>
+                  <div
+                    style={{
+                      background: getFestivalPresetById(festivalForm.presetId).bannerGradient,
+                      color: getFestivalPresetById(festivalForm.presetId).bannerTextColor || '#fff',
+                      padding: '10px 16px',
+                      borderRadius: 10,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      fontWeight: 600,
+                      fontSize: '0.88rem',
+                    }}
+                  >
+                    <span style={{ fontSize: '1.1rem' }}>{festivalForm.icon || '✨'}</span>
+                    <span>{festivalForm.bannerTextTh || '(ยังไม่ได้ระบุข้อความแถบเทศกาล)'}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* CUSTOMIZATION CONTROLS */}
+              <div style={{ padding: 18, borderRadius: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border-light)' }}>
+                <h3 style={{ margin: '0 0 12px', fontSize: '1rem' }}>ปรับแต่งรายละเอียดธีมเทศกาลเพิ่มเติม</h3>
+
+                <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 14 }}>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(festivalForm.showBanner)}
+                      onChange={(e) => setFestivalForm({ ...festivalForm, showBanner: e.target.checked })}
+                    />
+                    แสดงแถบข้อความเทศกาลด้านบนสุดของเว็บ
+                  </label>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(festivalForm.showParticles)}
+                      onChange={(e) => setFestivalForm({ ...festivalForm, showParticles: e.target.checked })}
+                    />
+                    แสดงเอฟเฟกต์เทศกาล / ริบบิ้นบนหน้าจอ
+                  </label>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(festivalForm.applyColorAccent)}
+                      onChange={(e) => setFestivalForm({ ...festivalForm, applyColorAccent: e.target.checked })}
+                    />
+                    ปรับโทนสีไฮไลต์ตามเทศกาล
+                  </label>
+                </div>
+
+                <div className="form-grid" style={{ marginBottom: 12 }}>
+                  <div className="form-field">
+                    <label className="form-label">รูปแบบเอฟเฟกต์บนหน้าจอ</label>
+                    <select
+                      className="form-select"
+                      value={festivalForm.effect || 'none'}
+                      onChange={(e) => setFestivalForm({ ...festivalForm, effect: e.target.value })}
+                    >
+                      <option value="none">ไม่แสดงเอฟเฟกต์ลอย</option>
+                      <option value="snow">หิมะและประกายดาวสีทอง (ปีใหม่)</option>
+                      <option value="confetti">ดาวและริบบิ้นสีสดใส (วันเด็ก / กิจกรรมโรงเรียน)</option>
+                      <option value="songkran">หยดน้ำและดอกมะลิ (สงกรานต์)</option>
+                      <option value="jasmine">กลีบดอกมะลิสีขาวบริสุทธิ์ (วันแม่)</option>
+                      <option value="lanterns">โคมไฟและละอองแสงสีทองลอยขึ้น (ลอยกระทง / วันพระ)</option>
+                      <option value="gold_petals">กลีบดอกไม้สีเหลืองทอง (วันพ่อ)</option>
+                      <option value="mourning_ribbon">ริบบิ้นสีดำไว้อาลัยมุมขวาบน</option>
+                    </select>
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">ความหนาแน่นของเอฟเฟกต์ / ไอคอนหน้าป้าย</label>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <select
+                        className="form-select"
+                        value={festivalForm.intensity || 'medium'}
+                        onChange={(e) => setFestivalForm({ ...festivalForm, intensity: e.target.value })}
+                      >
+                        <option value="subtle">เบาบาง สุภาพ (14 ชิ้น)</option>
+                        <option value="medium">ปานกลาง กำลังดี (24 ชิ้น)</option>
+                        <option value="festive">จัดเต็ม สีสันสดใส (36 ชิ้น)</option>
+                      </select>
+                      <input
+                        className="form-input"
+                        style={{ width: 74, textAlign: 'center' }}
+                        placeholder="✨"
+                        value={festivalForm.icon || ''}
+                        onChange={(e) => setFestivalForm({ ...festivalForm, icon: e.target.value })}
+                        title="ไอคอนหรืออีโมจิหน้าแถบป้าย"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="form-field" style={{ marginBottom: 12 }}>
+                  <label className="form-label">ข้อความแถบเทศกาล (ภาษาไทย)</label>
+                  <input
+                    className="form-input"
+                    placeholder="เช่น สวัสดีปีใหม่ ๒๕๗๐ โรงเรียนศรีขวัญเมือง ขอส่งความสุขแด่ทุกครอบครัว..."
+                    value={festivalForm.bannerTextTh || ''}
+                    onChange={(e) => setFestivalForm({ ...festivalForm, bannerTextTh: e.target.value })}
+                  />
+                </div>
+
+                <div className="form-field" style={{ marginBottom: 12 }}>
+                  <label className="form-label">ข้อความแถบเทศกาล (ภาษาอังกฤษ — สำหรับโหมด EN)</label>
+                  <input
+                    className="form-input"
+                    placeholder="English seasonal greeting..."
+                    value={festivalForm.bannerTextEn || ''}
+                    onChange={(e) => setFestivalForm({ ...festivalForm, bannerTextEn: e.target.value })}
+                  />
+                </div>
+
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label className="form-label">ลิงก์ปุ่มบนแถบเทศกาล (ไม่บังคับ เช่น /calendar หรือ /news)</label>
+                    <input
+                      className="form-input"
+                      placeholder="เว้นว่างหากไม่ต้องการแสดงปุ่มบนแถบ"
+                      value={festivalForm.ctaUrl || ''}
+                      onChange={(e) => setFestivalForm({ ...festivalForm, ctaUrl: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">ข้อความปุ่มบนแถบเทศกาล</label>
+                    <input
+                      className="form-input"
+                      placeholder="เช่น ดูกิจกรรม"
+                      value={festivalForm.ctaTextTh || ''}
+                      onChange={(e) => setFestivalForm({ ...festivalForm, ctaTextTh: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ marginTop: 18 }}>
+                <button type="submit" className="btn btn-blue">
+                  <Save size={16} /> บันทึกและเปิดใช้ธีมเทศกาล
+                </button>
+              </div>
+            </form>
           )}
 
           {/* TAB 6: PETITIONS STATUS MANAGER */}

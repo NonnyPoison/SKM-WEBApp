@@ -41,18 +41,34 @@ export function GlobalOverlays({
   setCertOpen,
 }) {
   const store = useSchoolStore();
-  const { schoolInfo, newsItems, learningMedia, staffList } = store;
+  const { schoolInfo, newsItems, learningMedia, staffList, welcomeConfig } = store;
   const { lang, t } = useLang();
-  const { navigate } = useRouter();
+  const { path, navigate } = useRouter();
 
-  const [showWelcome, setShowWelcome] = useState(() => {
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const welcomeVersion = welcomeConfig?.updatedKey || 'default-v1';
+
+  const [dismissedSession, setDismissedSession] = useState(false);
+  const [dontShowToday, setDontShowToday] = useState(false);
+
+  const isWelcomeHiddenToday = (() => {
     try {
-      return localStorage.getItem('skm_hide_welcome') !== '1';
+      const raw = localStorage.getItem('skm_hide_welcome_v2');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return parsed.date === todayKey && parsed.key === welcomeVersion;
+      }
+      return false;
     } catch {
       return false;
     }
-  });
-  const [dontShowToday, setDontShowToday] = useState(false);
+  })();
+
+  const showWelcome =
+    Boolean(welcomeConfig?.enabled !== false) &&
+    path !== '/admin' &&
+    !dismissedSession &&
+    !isWelcomeHiddenToday;
 
   const [showCookie, setShowCookie] = useState(() => {
     try {
@@ -97,12 +113,26 @@ export function GlobalOverlays({
   function closeWelcome() {
     if (dontShowToday) {
       try {
-        localStorage.setItem('skm_hide_welcome', '1');
+        localStorage.setItem(
+          'skm_hide_welcome_v2',
+          JSON.stringify({ date: todayKey, key: welcomeVersion })
+        );
       } catch {
         // ignore
       }
     }
-    setShowWelcome(false);
+    setDismissedSession(true);
+  }
+
+  function handleWelcomeLink() {
+    const link = (welcomeConfig?.linkUrl || '').trim();
+    if (!link) return;
+    closeWelcome();
+    if (/^https?:\/\//i.test(link)) {
+      window.open(link, '_blank', 'noopener,noreferrer');
+    } else {
+      navigate(link.startsWith('/') ? link : `/${link}`);
+    }
   }
 
   function handleCookie(choice) {
@@ -161,33 +191,77 @@ export function GlobalOverlays({
     <>
       {showWelcome && (
         <div className="modal-overlay" role="dialog" aria-modal="true" onClick={closeWelcome}>
-          <div className="modal-dialog" style={{ maxWidth: 500 }} onClick={(e) => e.stopPropagation()}>
+          <div
+            className="modal-dialog"
+            style={{ maxWidth: welcomeConfig?.layout === 'poster' ? 560 : 510 }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-header">
               <div>
-                <span className="tag-badge gold">{t(schoolInfo.districtTh, schoolInfo.districtEn)}</span>
-                <h3 style={{ margin: '8px 0 0', fontFamily: 'var(--font-serif)' }}>
-                  {t(`ยินดีต้อนรับสู่ ${schoolInfo.nameTh}`, `Welcome to ${schoolInfo.nameEn}`)}
-                </h3>
+                {(welcomeConfig?.badgeTh || welcomeConfig?.badgeEn) && (
+                  <span className="tag-badge gold">
+                    {t(
+                      welcomeConfig.badgeTh || schoolInfo.districtTh,
+                      welcomeConfig.badgeEn || welcomeConfig.badgeTh || schoolInfo.districtEn
+                    )}
+                  </span>
+                )}
+                {(welcomeConfig?.titleTh || welcomeConfig?.titleEn) && (
+                  <h3 style={{ margin: '8px 0 0', fontFamily: 'var(--font-serif)' }}>
+                    {t(
+                      welcomeConfig.titleTh || `ยินดีต้อนรับสู่ ${schoolInfo.nameTh}`,
+                      welcomeConfig.titleEn || welcomeConfig.titleTh || `Welcome to ${schoolInfo.nameEn}`
+                    )}
+                  </h3>
+                )}
               </div>
               <button type="button" className="modal-close-btn" onClick={closeWelcome} aria-label={t('ปิด', 'Close')}>
                 <X size={18} />
               </button>
             </div>
-            <img src={assetUrl('/images/campus-hero.jpg')} alt={t(schoolInfo.nameTh, schoolInfo.nameEn)} style={{ width: '100%', borderRadius: 10, marginBottom: 12 }} />
-            <p style={{ margin: '0 0 14px', fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-              {t(
-                'เปิดใช้งานระบบเว็บไซต์โฉมใหม่ แยกหน้าบริการครบวงจร พร้อมข้อมูลนักเรียน School Big Data และวิดีโอข่าวโรงเรียน',
-                'Explore our redesigned school web app featuring Student Directory, School Big Data, SAR Reports, and SKM Video News.'
-              )}
-            </p>
+            {welcomeConfig?.image && (
+              <img
+                src={assetUrl(welcomeConfig.image)}
+                alt={t(welcomeConfig.titleTh || schoolInfo.nameTh, welcomeConfig.titleEn || schoolInfo.nameEn)}
+                style={{
+                  width: '100%',
+                  maxHeight: welcomeConfig?.layout === 'poster' ? 420 : 250,
+                  objectFit: welcomeConfig?.layout === 'poster' ? 'contain' : 'cover',
+                  background: welcomeConfig?.layout === 'poster' ? 'var(--bg-subtle)' : 'transparent',
+                  borderRadius: 10,
+                  marginBottom: 12,
+                }}
+              />
+            )}
+            {(welcomeConfig?.messageTh || welcomeConfig?.messageEn) && (
+              <p style={{ margin: '0 0 14px', fontSize: '0.9rem', color: 'var(--ink-secondary)', whiteSpace: 'pre-line' }}>
+                {t(
+                  welcomeConfig.messageTh,
+                  welcomeConfig.messageEn || welcomeConfig.messageTh
+                )}
+              </p>
+            )}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
                 <input type="checkbox" checked={dontShowToday} onChange={(e) => setDontShowToday(e.target.checked)} />
                 {t('ไม่ต้องแสดงอีกในวันนี้', "Don't show again today")}
               </label>
-              <button type="button" className="btn btn-blue" onClick={closeWelcome}>
-                {t('เข้าสู่เว็บไซต์', 'Enter Website')}
-              </button>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {welcomeConfig?.linkUrl?.trim() && (
+                  <button type="button" className="btn btn-outline" onClick={handleWelcomeLink}>
+                    {t(
+                      welcomeConfig.linkTextTh || 'ดูรายละเอียด',
+                      welcomeConfig.linkTextEn || welcomeConfig.linkTextTh || 'Learn More'
+                    )}
+                  </button>
+                )}
+                <button type="button" className="btn btn-blue" onClick={closeWelcome}>
+                  {t(
+                    welcomeConfig?.buttonTextTh || 'เข้าสู่เว็บไซต์',
+                    welcomeConfig?.buttonTextEn || welcomeConfig?.buttonTextTh || 'Enter Website'
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>

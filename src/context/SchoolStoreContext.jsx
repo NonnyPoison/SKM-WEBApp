@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEFAULT_CALENDAR_EVENTS,
   DEFAULT_LEARNING_MEDIA,
@@ -9,6 +9,8 @@ import {
   VIDEO_NEWS,
 } from '../data/schoolData';
 import { STUDENTS_LIST } from '../data/studentsData';
+import { DEFAULT_FESTIVAL_THEME, DEFAULT_WELCOME_CONFIG } from '../data/festivalThemes';
+import { sortCalendarEventsUpcomingFirst } from '../utils/calendarSort';
 import {
   fetchLatestSchoolDb,
   loadGithubConfig,
@@ -45,6 +47,8 @@ function loadInitialState() {
         petitions: parsed.petitions || INITIAL_PETITIONS,
         studentsByYear: parsed.studentsByYear || { '2569': STUDENTS_LIST },
         activeStudentYear: parsed.activeStudentYear || '2569',
+        welcomeConfig: { ...DEFAULT_WELCOME_CONFIG, ...(parsed.welcomeConfig || {}) },
+        festivalTheme: { ...DEFAULT_FESTIVAL_THEME, ...(parsed.festivalTheme || {}) },
       };
     }
   } catch {
@@ -60,6 +64,8 @@ function loadInitialState() {
     petitions: INITIAL_PETITIONS,
     studentsByYear: { '2569': STUDENTS_LIST },
     activeStudentYear: '2569',
+    welcomeConfig: DEFAULT_WELCOME_CONFIG,
+    festivalTheme: DEFAULT_FESTIVAL_THEME,
   };
 }
 
@@ -86,6 +92,12 @@ export function SchoolStoreProvider({ children }) {
           petitions: db.petitions || prev.petitions,
           studentsByYear: db.studentsByYear || prev.studentsByYear,
           activeStudentYear: db.activeStudentYear || prev.activeStudentYear,
+          welcomeConfig: db.welcomeConfig
+            ? { ...DEFAULT_WELCOME_CONFIG, ...db.welcomeConfig }
+            : prev.welcomeConfig,
+          festivalTheme: db.festivalTheme
+            ? { ...DEFAULT_FESTIVAL_THEME, ...db.festivalTheme }
+            : prev.festivalTheme,
         }));
       }
       hasHydratedRef.current = true;
@@ -98,7 +110,11 @@ export function SchoolStoreProvider({ children }) {
   const saveDatabaseNow = async (commitMsg = 'chore(admin): update school-db.json') => {
     setDbSyncStatus({ state: 'saving', message: 'กำลังบันทึกลงฐานข้อมูล...' });
     try {
-      const res = await persistDatabaseToRemote(store, commitMsg);
+      const sortedStore = {
+        ...store,
+        calendarEvents: sortCalendarEventsUpcomingFirst(store.calendarEvents),
+      };
+      const res = await persistDatabaseToRemote(sortedStore, commitMsg);
       if (res.ok) {
         isDirtyRef.current = false;
         setDbSyncStatus({ state: 'saved', message: res.message });
@@ -134,6 +150,11 @@ export function SchoolStoreProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
 
+  const sortedCalendarEvents = useMemo(
+    () => sortCalendarEventsUpcomingFirst(store.calendarEvents),
+    [store.calendarEvents]
+  );
+
   const updateSchoolInfo = (patch) => {
     setStore((prev) => ({
       ...prev,
@@ -144,6 +165,31 @@ export function SchoolStoreProvider({ children }) {
           ...prev.schoolInfo.stats,
           ...(patch.stats || {}),
         },
+      },
+    }));
+  };
+
+  // Welcome Popup Config
+  const updateWelcomeConfig = (patch) => {
+    setStore((prev) => ({
+      ...prev,
+      welcomeConfig: {
+        ...DEFAULT_WELCOME_CONFIG,
+        ...(prev.welcomeConfig || {}),
+        ...patch,
+        updatedKey: patch.updatedKey || `w-${Date.now()}`,
+      },
+    }));
+  };
+
+  // Festival / Seasonal Theme Config
+  const updateFestivalTheme = (patch) => {
+    setStore((prev) => ({
+      ...prev,
+      festivalTheme: {
+        ...DEFAULT_FESTIVAL_THEME,
+        ...(prev.festivalTheme || {}),
+        ...patch,
       },
     }));
   };
@@ -188,11 +234,22 @@ export function SchoolStoreProvider({ children }) {
     }));
   };
 
-  // Calendar CRUD
+  // Calendar CRUD (auto-sorted nearest upcoming date first)
   const addCalendarEvent = (ev) => {
     setStore((prev) => ({
       ...prev,
-      calendarEvents: [{ ...ev, id: `cal-${Date.now()}` }, ...prev.calendarEvents],
+      calendarEvents: sortCalendarEventsUpcomingFirst([
+        { ...ev, id: `cal-${Date.now()}` },
+        ...prev.calendarEvents,
+      ]),
+    }));
+  };
+  const updateCalendarEvent = (id, patch) => {
+    setStore((prev) => ({
+      ...prev,
+      calendarEvents: sortCalendarEventsUpcomingFirst(
+        prev.calendarEvents.map((e) => (e.id === id ? { ...e, ...patch } : e))
+      ),
     }));
   };
   const deleteCalendarEvent = (id) => {
@@ -335,6 +392,7 @@ export function SchoolStoreProvider({ children }) {
       version: 2,
       updatedAt: new Date().toISOString().slice(0, 10),
       ...store,
+      calendarEvents: sortedCalendarEvents,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json;charset=utf-8',
@@ -362,6 +420,12 @@ export function SchoolStoreProvider({ children }) {
       petitions: parsed.petitions || prev.petitions,
       studentsByYear: parsed.studentsByYear || prev.studentsByYear,
       activeStudentYear: parsed.activeStudentYear || prev.activeStudentYear,
+      welcomeConfig: parsed.welcomeConfig
+        ? { ...DEFAULT_WELCOME_CONFIG, ...parsed.welcomeConfig }
+        : prev.welcomeConfig,
+      festivalTheme: parsed.festivalTheme
+        ? { ...DEFAULT_FESTIVAL_THEME, ...parsed.festivalTheme }
+        : prev.festivalTheme,
     }));
   };
 
@@ -376,6 +440,8 @@ export function SchoolStoreProvider({ children }) {
       petitions: INITIAL_PETITIONS,
       studentsByYear: { '2569': STUDENTS_LIST },
       activeStudentYear: '2569',
+      welcomeConfig: DEFAULT_WELCOME_CONFIG,
+      festivalTheme: DEFAULT_FESTIVAL_THEME,
     };
     setStore(fresh);
     try {
@@ -389,7 +455,10 @@ export function SchoolStoreProvider({ children }) {
     <SchoolStoreContext.Provider
       value={{
         ...store,
+        calendarEvents: sortedCalendarEvents,
         updateSchoolInfo,
+        updateWelcomeConfig,
+        updateFestivalTheme,
         addNews,
         updateNews,
         deleteNews,
@@ -397,6 +466,7 @@ export function SchoolStoreProvider({ children }) {
         updateVideoNews,
         deleteVideoNews,
         addCalendarEvent,
+        updateCalendarEvent,
         deleteCalendarEvent,
         addStaff,
         updateStaff,

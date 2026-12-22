@@ -5,6 +5,7 @@ import { LangProvider, useLang } from './context/LangContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { GlobalOverlays } from './components/GlobalOverlays';
+import { FestivalAmbientLayer, FestivalTopBanner } from './components/FestivalLayer';
 import { HomePage } from './pages/HomePage';
 import {
   AboutPage,
@@ -115,6 +116,8 @@ function AppShell() {
         {t('ข้ามไปยังเนื้อหาหลัก', 'Skip to main content')}
       </a>
 
+      <FestivalTopBanner />
+
       <Header
         darkMode={darkMode}
         setDarkMode={setDarkMode}
@@ -128,6 +131,8 @@ function AppShell() {
       <main id="main-content">{renderPage()}</main>
 
       <Footer />
+
+      <FestivalAmbientLayer />
 
       <GlobalOverlays
         persona={persona}

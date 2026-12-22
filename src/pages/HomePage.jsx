@@ -22,6 +22,7 @@ import { RouteLink, useRouter } from '../context/RouterContext';
 import { useLang } from '../context/LangContext';
 import { parseVideoEmbed } from '../utils/videoEmbed';
 import { assetUrl } from '../utils/assetUrl';
+import { getCalendarRelativeStatus } from '../utils/calendarSort';
 
 const PERSONAS = {
   parent: {
@@ -332,20 +333,30 @@ export function HomePage({ persona, setPersona, onOpenCertModal, onOpenChat }) {
                   {t('ดูทั้งหมด', 'View All')}
                 </RouteLink>
               </div>
-              {calendarEvents.slice(0, 3).map((ev) => (
-                <div key={ev.id} className="calendar-event-row">
-                  <div className="cal-date-pill">
-                    <strong style={{ fontSize: '0.94rem' }}>{ev.day}</strong>
-                    <span style={{ fontSize: '0.72rem' }}>{ev.month}</span>
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{ev.title}</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                      {ev.location} • {tr(ev.type)}
+              {calendarEvents.slice(0, 4).map((ev) => {
+                const rel = getCalendarRelativeStatus(ev);
+                return (
+                  <div key={ev.id} className={`calendar-event-row ${rel.state === 'past' ? 'is-past' : ''}`}>
+                    <div className="cal-date-pill">
+                      <strong style={{ fontSize: '0.94rem' }}>{ev.day}</strong>
+                      <span style={{ fontSize: '0.72rem' }}>{ev.month}</span>
+                    </div>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{ev.title}</span>
+                        {rel.labelTh && (
+                          <span className={`cal-status-chip is-${rel.state}`}>
+                            {t(rel.labelTh, rel.labelEn)}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                        {ev.location} • {tr(ev.type)}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </aside>
           </div>
         </div>

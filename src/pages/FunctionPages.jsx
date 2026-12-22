@@ -38,6 +38,7 @@ import {
 } from '../data/schoolData';
 import { parseVideoEmbed } from '../utils/videoEmbed';
 import { assetUrl } from '../utils/assetUrl';
+import { getCalendarRelativeStatus } from '../utils/calendarSort';
 
 function PageBanner({ kicker, title, subtitle }) {
   const { t } = useLang();
@@ -381,32 +382,47 @@ export function CalendarPage() {
       <section className="section">
         <div className="container" style={{ maxWidth: 860 }}>
           <div className="card calendar-panel">
-            <h2 style={{ margin: '0 0 14px', fontFamily: 'var(--font-serif)', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <CalendarDays size={22} color="#1668b8" />
-              {t(`รายการกิจกรรมทั้งหมด (${calendarEvents.length})`, `All Scheduled Events (${calendarEvents.length})`)}
-            </h2>
-            {calendarEvents.map((ev) => (
-              <div key={ev.id} className="calendar-event-row">
-                <div className="cal-date-pill">
-                  <strong>{ev.day}</strong>
-                  <span style={{ fontSize: '0.72rem' }}>{ev.month}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>{ev.title}</div>
-                    <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>{ev.location} • {tr(ev.type)}</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+              <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <CalendarDays size={22} color="#1668b8" />
+                {t(`รายการกิจกรรมทั้งหมด (${calendarEvents.length})`, `All Scheduled Events (${calendarEvents.length})`)}
+              </h2>
+              <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+                {t('เรียงตามวันที่ใกล้จะมาถึงก่อน', 'Sorted by nearest upcoming date')}
+              </span>
+            </div>
+            {calendarEvents.map((ev) => {
+              const rel = getCalendarRelativeStatus(ev);
+              return (
+                <div key={ev.id} className={`calendar-event-row ${rel.state === 'past' ? 'is-past' : ''}`}>
+                  <div className="cal-date-pill">
+                    <strong>{ev.day}</strong>
+                    <span style={{ fontSize: '0.72rem' }}>{ev.month}</span>
                   </div>
-                  <button
-                    type="button"
-                    className="cal-ics-btn"
-                    onClick={() => downloadIcsEvent(ev, schoolInfo.nameTh)}
-                  >
-                    <CalendarPlus size={14} />
-                    {t('เพิ่มในปฏิทิน (.ics)', 'Add to Calendar (.ics)')}
-                  </button>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.96rem' }}>{ev.title}</span>
+                        {rel.labelTh && (
+                          <span className={`cal-status-chip is-${rel.state}`}>
+                            {t(rel.labelTh, rel.labelEn)}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>{ev.location} • {tr(ev.type)}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="cal-ics-btn"
+                      onClick={() => downloadIcsEvent(ev, schoolInfo.nameTh)}
+                    >
+                      <CalendarPlus size={14} />
+                      {t('เพิ่มในปฏิทิน (.ics)', 'Add to Calendar (.ics)')}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

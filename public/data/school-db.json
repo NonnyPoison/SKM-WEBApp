@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-17T09:10:10.782Z",
+  "updatedAt": "2026-12-22T04:51:47.442Z",
   "schoolInfo": {
     "nameTh": "โรงเรียนศรีขวัญเมือง",
     "nameEn": "SRIKHWANMUANG SCHOOL",
@@ -30,14 +30,14 @@
   "videoNews": [],
   "calendarEvents": [
     {
-      "day": "29",
+      "day": "23",
       "month": "ธ.ค. 69",
-      "title": "เดินทางไกล ลูกเสือสำรอง และลูกเสือสามัญ",
-      "location": "ค่ายลูกเสือชั่วคราวโรงเรียนศรีขวัญเมือง",
+      "title": "ทัศนศึกษา",
+      "location": "นิทรรศการพืชสวนโลกอุดรธานี",
       "type": "กิจกรรม",
-      "isoStart": "20270210T083000",
-      "isoEnd": "20270210T160000",
-      "id": "cal-1797498279240"
+      "isoStart": "20261223T083000",
+      "isoEnd": "20261223T160000",
+      "id": "cal-1797498164000"
     },
     {
       "day": "24-25",
@@ -45,19 +45,19 @@
       "title": "เข้าค่ายลูกเสือสามัญรุ่นใหญ่",
       "location": "ไร่สักทองแคมป์ อ.หนองหาน จ.อุดรธานี",
       "type": "กิจกรรม",
-      "isoStart": "20270210T083000",
-      "isoEnd": "20270210T160000",
+      "isoStart": "20261224T083000",
+      "isoEnd": "20261225T160000",
       "id": "cal-1797498220159"
     },
     {
-      "day": "23",
+      "day": "29",
       "month": "ธ.ค. 69",
-      "title": "ทัศนศึกษา",
-      "location": "นิทรรศการพืชสวนโลกอุดรธานี",
+      "title": "เดินทางไกล ลูกเสือสำรอง และลูกเสือสามัญ",
+      "location": "ค่ายลูกเสือชั่วคราวโรงเรียนศรีขวัญเมือง",
       "type": "กิจกรรม",
-      "isoStart": "20270210T083000",
-      "isoEnd": "20270210T160000",
-      "id": "cal-1797498164000"
+      "isoStart": "20261229T083000",
+      "isoEnd": "20261229T160000",
+      "id": "cal-1797498279240"
     }
   ],
   "staffList": [
@@ -1756,5 +1756,36 @@
       }
     ]
   },
-  "activeStudentYear": "2569"
+  "activeStudentYear": "2569",
+  "welcomeConfig": {
+    "enabled": true,
+    "layout": "standard",
+    "badgeTh": "สำนักงานเขตพื้นที่การศึกษาประถมศึกษาอุดรธานี เขต 3",
+    "badgeEn": "Udon Thani Primary Educational Service Area Office 3",
+    "titleTh": "ยินดีต้อนรับสู่ โรงเรียนศรีขวัญเมือง",
+    "titleEn": "Welcome to SRIKHWANMUANG SCHOOL",
+    "messageTh": "เปิดใช้งานระบบเว็บไซต์โฉมใหม่ แยกหน้าบริการครบวงจร พร้อมข้อมูลนักเรียน School Big Data และวิดีโอข่าวโรงเรียน",
+    "messageEn": "Explore our redesigned school web app featuring Student Directory, School Big Data, SAR Reports, and SKM Video News.",
+    "image": "/images/campus-hero.jpg",
+    "buttonTextTh": "เข้าสู่เว็บไซต์",
+    "buttonTextEn": "Enter Website",
+    "linkUrl": "",
+    "linkTextTh": "ดูรายละเอียดเพิ่มเติม",
+    "linkTextEn": "Learn More",
+    "updatedKey": "default-v1"
+  },
+  "festivalTheme": {
+    "presetId": "newyear",
+    "icon": "🎄",
+    "effect": "snow",
+    "intensity": "medium",
+    "showBanner": true,
+    "showParticles": true,
+    "applyColorAccent": true,
+    "bannerTextTh": "สวัสดีปีใหม่ • โรงเรียนศรีขวัญเมือง ขอส่งความสุขและปรารถนาดีแด่นักเรียน ผู้ปกครอง และชุมชนทุกท่าน",
+    "bannerTextEn": "Happy New Year from Srikhwanmuang School — Wishing joy, good health, and success to all students and families.",
+    "ctaUrl": "/calendar",
+    "ctaTextTh": "ดูปฏิทินกิจกรรม",
+    "ctaTextEn": "View Calendar"
+  }
 }
